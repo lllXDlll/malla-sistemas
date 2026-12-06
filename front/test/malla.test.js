@@ -45,3 +45,20 @@ test('texto del mínimo de créditos', () => {
   assert.equal(textoMinimoCreditos(85), 'Mínimo 85 créditos aprobados');
   assert.equal(textoMinimoCreditos(0), 'Mínimo de créditos: no tiene');
 });
+
+// Sprint 2: textos de motivos (HU09) y del aviso al desmarcar (HU06).
+import { textoAvisoDesmarcar, textoMotivo } from '../public/js/ui/malla.js';
+
+test('textoMotivo de prerrequisito y de créditos', () => {
+  assert.equal(textoMotivo({ tipo: 'prerrequisito', curso: 'IS-281' }), 'Falta IS-281');
+  assert.equal(textoMotivo({ tipo: 'creditos', minimo: 63, faltan: 1 }), 'Faltan 1 créditos (mínimo 63)');
+});
+
+test('textoAvisoDesmarcar en singular', () => {
+  assert.equal(textoAvisoDesmarcar(['IS-282']), 'Se desmarcará IS-282 porque deja de cumplir sus requisitos');
+});
+
+test('textoAvisoDesmarcar en plural, con "e" antes de un código que empieza por I', () => {
+  assert.equal(textoAvisoDesmarcar(['IS-281', 'IS-282']), 'Se desmarcarán IS-281 e IS-282 porque dejan de cumplir sus requisitos');
+  assert.equal(textoAvisoDesmarcar(['IS-380', 'IS-386', 'MA-281']), 'Se desmarcarán IS-380, IS-386 y MA-281 porque dejan de cumplir sus requisitos');
+});

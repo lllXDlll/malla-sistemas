@@ -1,5 +1,8 @@
-// Vista de la malla (HU01): 10 columnas en escritorio y bloques plegables en móvil.
-// Las funciones exportadas sin DOM (agruparPorSemestre, escaparHtml, textoMinimoCreditos) se prueban con node --test.
+// Vista de la malla: 10 columnas en escritorio y bloques plegables en móvil (HU01), con el selector
+// de estado, los motivos de bloqueo y el botón por semestre (HU05, HU09) y el resaltado de la cadena (HU03).
+// Se dibuja una vez con mostrar(cursos) y luego se actualiza en el lugar con actualizar(modelo),
+// para no perder el foco ni los bloques abiertos. Cada curso tiene dos tarjetas (escritorio y móvil).
+// Las funciones exportadas sin DOM se prueban con node --test.
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -10,6 +13,27 @@ export const TIPOS = {
 };
 
 const TIPO_DESCONOCIDO = { etiqueta: 'Curso', franja: 'border-l-light-outline', insignia: 'bg-light-surface-container text-light-on-surface-variant' };
+
+const ESTADOS = [
+  { valor: 'pendiente', corto: 'Pend.', largo: 'Pendiente' },
+  { valor: 'aprobado', corto: 'Apr.', largo: 'Aprobado' },
+  { valor: 'desaprobado', corto: 'Des.', largo: 'Desaprobado' },
+];
+
+// Estilo de la tarjeta según su situación (colores de front/AGENTS.md, siempre con ícono y texto).
+const ESTILOS = {
+  normal: { tarjeta: 'bg-light-surface-container-lowest border-light-outline-variant hover:bg-light-surface-container-low', texto: '' },
+  aprobado: { tarjeta: 'bg-light-surface-container-lowest border-light-primary', texto: 'text-light-primary' },
+  desaprobado: { tarjeta: 'bg-status-retake-bg border-status-retake', texto: 'text-on-status-retake-bg' },
+  bloqueado: { tarjeta: 'bg-status-locked-bg border-light-outline-variant', texto: 'text-on-status-locked-bg' },
+};
+
+const RESALTES = {
+  ninguno: '',
+  seleccionado: 'ring-2 ring-light-primary ring-offset-2',
+  cadena: 'ring-2 ring-light-primary/40',
+  atenuado: 'opacity-40',
+};
 
 export function tipoDe(curso) {
   return TIPOS[curso.tipo] ?? TIPO_DESCONOCIDO;
@@ -53,10 +77,46 @@ export function textoMinimoCreditos(minimo) {
   return minimo > 0 ? `Mínimo ${minimo} créditos aprobados` : 'Mínimo de créditos: no tiene';
 }
 
-function tarjetaCurso(curso, enEscritorio) {
-  const tipo = tipoDe(curso);
+// HU09: texto de cada motivo de bloqueo.
+export function textoMotivo(motivo) {
+  if (motivo.tipo === 'prerrequisito') return `Falta ${motivo.curso}`;
+  return `Faltan ${motivo.faltan} créditos (mínimo ${motivo.minimo})`;
+}
+
+// "A", "A e IS-282", "A, B y C": la conjunción es "e" ante un código que empieza por I.
+function enumerar(codigos) {
+  if (codigos.length <= 1) return codigos.join('');
+  const ultimo = codigos[codigos.length - 1];
+  const conjuncion = /^i/i.test(ultimo) ? 'e' : 'y';
+  return `${codigos.slice(0, -1).join(', ')} ${conjuncion} ${ultimo}`;
+}
+
+// HU06: texto del aviso antes de desmarcar cursos.
+export function textoAvisoDesmarcar(codigos) {
+  if (codigos.length === 1) return `Se desmarcará ${codigos[0]} porque deja de cumplir sus requisitos`;
+  return `Se desmarcarán ${enumerar(codigos)} porque dejan de cumplir sus requisitos`;
+}
+
+function nombreRomano(semestre) {
+  return ROMANOS[semestre - 1] ?? String(semestre);
+}
+
+function selectorEstado(curso) {
+  const botones = ESTADOS.map(({ valor, corto, largo }) => `
+      <button type="button" data-estado="${valor}" aria-pressed="false" aria-label="${largo}" class="py-1 font-label text-label-sm transition-colors duration-state-change">${corto}</button>`).join('');
+  return `
+    <div data-selector-estado role="group" aria-label="Estado de ${escaparHtml(curso.codigo)}" class="grid grid-cols-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">${botones}
+    </div>`;
+}
+
+function claseTarjeta(curso, enEscritorio, estilo, resalte) {
   const borde = curso.electivo ? 'border-dashed' : 'border-solid';
   const ancho = enEscritorio ? 'w-[180px]' : 'w-full';
+  return `${ancho} cursor-pointer rounded border ${borde} ${ESTILOS[estilo].tarjeta} border-l-4 ${tipoDe(curso).franja} p-2.5 flex flex-col gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition duration-state-change ${RESALTES[resalte]}`;
+}
+
+function tarjetaCurso(curso, enEscritorio) {
+  const tipo = tipoDe(curso);
   const extras = [
     curso.electivo ? 'Electivo' : '',
     curso.noExonerable ? 'No exonerable' : '',
@@ -70,10 +130,12 @@ function tarjetaCurso(curso, enEscritorio) {
       data-curso="${escaparHtml(curso.codigo)}"
       data-tipo="${escaparHtml(curso.tipo)}"
       data-electivo="${curso.electivo}"
+      data-vista="${enEscritorio ? 'escritorio' : 'movil'}"
+      data-situacion="habilitado"
       tabindex="0"
       aria-haspopup="dialog"
       aria-label="${escaparHtml(etiquetaAccesible)}. Ver detalle"
-      class="${ancho} cursor-pointer rounded border ${borde} bg-light-surface-container-lowest border-light-outline-variant border-l-4 ${tipo.franja} p-2.5 flex flex-col gap-2 hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change"
+      class="${claseTarjeta(curso, enEscritorio, 'normal', 'ninguno')}"
     >
       <header class="flex items-center justify-between gap-1">
         <span class="font-mono text-mono-code text-light-on-surface">${escaparHtml(curso.codigo)}</span>
@@ -84,15 +146,30 @@ function tarjetaCurso(curso, enEscritorio) {
         <span class="px-1.5 py-0.5 rounded-sm ${tipo.insignia} font-label text-label-sm">${tipo.etiqueta}</span>
         ${insigniasExtra}
       </div>
+      ${selectorEstado(curso)}
+      <footer data-situacion-texto hidden class="flex flex-col gap-0.5"></footer>
+      <span data-resalte-texto class="sr-only"></span>
     </article>`;
+}
+
+function botonSemestre(grupo, ancho) {
+  return `
+    <button type="button" data-aprobar-semestre="${grupo.semestre}" aria-label="Aprobar todos los cursos del semestre ${grupo.romano}"
+      class="${ancho} inline-flex items-center justify-center gap-1 px-2 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:bg-light-surface-container disabled:text-light-on-surface-variant disabled:bg-light-surface-container-high disabled:cursor-not-allowed transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-xs" aria-hidden="true">check_circle</span>
+      <span>Aprobar semestre</span>
+    </button>`;
 }
 
 function columnaEscritorio(grupo) {
   return `
     <section aria-label="Semestre ${grupo.romano}" class="flex flex-col items-center gap-3">
-      <div class="w-[180px] rounded bg-light-surface-container-low border border-light-outline-variant p-2 flex items-center justify-between gap-1">
-        <h2 class="font-title text-title-md text-light-on-surface">Semestre ${grupo.romano}</h2>
-        <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${grupo.creditos} créditos</span>
+      <div class="w-[180px] rounded bg-light-surface-container-low border border-light-outline-variant p-2 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="font-title text-title-md text-light-on-surface">Semestre ${grupo.romano}</h2>
+          <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${grupo.creditos} créditos</span>
+        </div>
+        ${botonSemestre(grupo, 'w-full')}
       </div>
       <div class="flex flex-col gap-3">
         ${grupo.cursos.map((curso) => tarjetaCurso(curso, true)).join('')}
@@ -108,24 +185,63 @@ function bloqueMovil(grupo, indice) {
         <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">${grupo.creditos} créditos · ${grupo.cursos.length} cursos</span>
       </summary>
       <div class="p-3 flex flex-col gap-3">
+        ${botonSemestre(grupo, 'self-start')}
         ${grupo.cursos.map((curso) => tarjetaCurso(curso, false)).join('')}
       </div>
     </details>`;
 }
 
-export function crearVistaMalla({ documento = document, alSeleccionar }) {
+function clasesBotonEstado(valor, activo, deshabilitado) {
+  if (deshabilitado) return 'bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed';
+  if (!activo) return 'text-light-on-surface-variant hover:bg-light-surface-container-low';
+  if (valor === 'aprobado') return 'bg-light-primary text-light-on-primary';
+  if (valor === 'desaprobado') return 'bg-status-retake text-on-status-retake';
+  return 'bg-light-surface-container text-light-on-surface';
+}
+
+function lineaSituacion(icono, texto) {
+  return `<span class="flex items-start gap-1"><span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">${icono}</span><span class="font-label text-label-sm leading-tight">${escaparHtml(texto)}</span></span>`;
+}
+
+function estiloDe(evaluacion) {
+  if (!evaluacion) return 'normal';
+  if (evaluacion.situacion === 'aprobado') return 'aprobado';
+  if (evaluacion.desaprobado) return 'desaprobado';
+  if (evaluacion.situacion === 'bloqueado') return 'bloqueado';
+  return 'normal';
+}
+
+export function crearVistaMalla({ documento = document, alSeleccionar, alCambiarEstado = () => {}, alAprobarSemestre = () => {} }) {
   const $ = (id) => documento.getElementById(id);
   const contenido = $('malla-contenido');
   const cargando = $('estado-cargando');
   const error = $('estado-error');
   const mensajeError = $('estado-error-mensaje');
   const botonReintentar = $('btn-reintentar');
+  const contador = $('contador-creditos');
   let alReintentar = () => {};
+  let indice = new Map();
+  let modeloActual = null;
+  let resaltes = new Map();
+  let seleccionado = null;
 
   botonReintentar.addEventListener('click', () => alReintentar());
 
   const zona = $('malla');
   zona.addEventListener('click', (evento) => {
+    const botonSemestre = evento.target.closest('[data-aprobar-semestre]');
+    if (botonSemestre) {
+      if (!botonSemestre.disabled) alAprobarSemestre(Number(botonSemestre.dataset.aprobarSemestre));
+      return;
+    }
+    if (evento.target.closest('[data-selector-estado]')) {
+      const boton = evento.target.closest('[data-estado]');
+      const tarjeta = evento.target.closest('[data-curso]');
+      if (boton && !boton.disabled && boton.getAttribute('aria-pressed') !== 'true') {
+        alCambiarEstado(tarjeta.dataset.curso, boton.dataset.estado, boton);
+      }
+      return; // Usar el selector no selecciona la tarjeta ni abre el detalle.
+    }
     const tarjeta = evento.target.closest('[data-curso]');
     if (tarjeta) alSeleccionar(tarjeta.dataset.curso, tarjeta);
   });
@@ -141,6 +257,46 @@ export function crearVistaMalla({ documento = document, alSeleccionar }) {
     for (const otro of [contenido, cargando, error]) otro.hidden = otro !== elemento;
   }
 
+  function pintar(tarjeta) {
+    const codigo = tarjeta.dataset.curso;
+    const curso = indice.get(codigo);
+    const evaluacion = modeloActual?.evaluaciones[codigo];
+    const estado = modeloActual?.estados[codigo] ?? 'pendiente';
+    const estilo = estiloDe(evaluacion);
+    const resalte = resaltes.get(codigo) ?? 'ninguno';
+    const bloqueado = evaluacion?.situacion === 'bloqueado';
+
+    tarjeta.className = claseTarjeta(curso, tarjeta.dataset.vista === 'escritorio', estilo, resalte);
+    tarjeta.dataset.situacion = evaluacion?.situacion ?? 'habilitado';
+    tarjeta.dataset.estadoActual = estado;
+    tarjeta.dataset.resalte = resalte;
+
+    for (const boton of tarjeta.querySelectorAll('[data-estado]')) {
+      const activo = boton.dataset.estado === estado;
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.disabled = bloqueado;
+      boton.className = `py-1 font-label text-label-sm transition-colors duration-state-change ${clasesBotonEstado(boton.dataset.estado, activo, bloqueado)}`;
+    }
+
+    const pie = tarjeta.querySelector('[data-situacion-texto]');
+    let lineas = '';
+    if (estilo === 'aprobado') lineas = lineaSituacion('check_circle', 'Aprobado');
+    else if (estilo === 'desaprobado') lineas = lineaSituacion('replay', 'Volver a llevar');
+    else if (estilo === 'bloqueado') lineas = evaluacion.motivos.map((motivo) => lineaSituacion('lock', textoMotivo(motivo))).join('');
+    pie.className = `flex flex-col gap-0.5 ${ESTILOS[estilo].texto}`;
+    pie.innerHTML = lineas;
+    pie.hidden = lineas === '';
+
+    const textoResalte = tarjeta.querySelector('[data-resalte-texto]');
+    textoResalte.textContent = resalte === 'seleccionado'
+      ? 'Curso seleccionado.'
+      : resalte === 'cadena' ? `En la cadena de ${seleccionado}.` : '';
+  }
+
+  function pintarTodo() {
+    for (const tarjeta of documento.querySelectorAll('#malla [data-curso]')) pintar(tarjeta);
+  }
+
   return {
     mostrarCargando() {
       mostrarSolo(cargando);
@@ -152,10 +308,34 @@ export function crearVistaMalla({ documento = document, alSeleccionar }) {
       botonReintentar.focus();
     },
     mostrar(cursos) {
+      indice = new Map(cursos.map((curso) => [curso.codigo, curso]));
       const grupos = agruparPorSemestre(cursos);
       $('columnas-escritorio').innerHTML = grupos.map(columnaEscritorio).join('');
       $('bloques-movil').innerHTML = grupos.map(bloqueMovil).join('');
       mostrarSolo(contenido);
+      pintarTodo();
+    },
+    // modelo: { estados, evaluaciones, creditos, semestresAprobables } de aplicacion/marcar-estado.js.
+    actualizar(modelo) {
+      modeloActual = modelo;
+      if (contador) contador.textContent = `Créditos aprobados: ${modelo.creditos}`;
+      for (const boton of documento.querySelectorAll('[data-aprobar-semestre]')) {
+        const semestre = Number(boton.dataset.aprobarSemestre);
+        boton.disabled = !modelo.semestresAprobables[semestre];
+        boton.title = boton.disabled ? `No disponible: el semestre ${nombreRomano(semestre)} ya está aprobado o tiene cursos bloqueados` : '';
+      }
+      pintarTodo();
+    },
+    resaltar(codigo, cadena) {
+      seleccionado = codigo;
+      const enCadena = new Set(cadena);
+      resaltes = new Map([...indice.keys()].map((c) => [c, c === codigo ? 'seleccionado' : enCadena.has(c) ? 'cadena' : 'atenuado']));
+      pintarTodo();
+    },
+    quitarResaltado() {
+      seleccionado = null;
+      resaltes = new Map();
+      pintarTodo();
     },
   };
 }
