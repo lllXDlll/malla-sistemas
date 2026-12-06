@@ -64,6 +64,7 @@ Usa estos nombres y archivos. Todas son puras: reciben datos y devuelven datos, 
 | `caminos.js` | `antecesores` | cursos, código | lista ordenada de códigos | R16 (HU03) |
 | `coherencia.js` | `aplicarCambio` | cursos, estados, código, nuevo estado (`aprobado`, `desaprobado` o `pendiente`) | `permitido`, `motivos`, `estados` (diccionario nuevo), `desmarcados` (lista ordenada) | R13, R14 (HU05, HU06) |
 | `coherencia.js` | `semestreAprobable` | cursos, estados, semestre | booleano | R15 (HU05) |
+| `coherencia.js` | `normalizarEstados` | cursos, estados | `estados` (diccionario nuevo sin códigos desconocidos ni valores no válidos, con la regla R14 aplicada), `desmarcados` (lista ordenada de cursos válidos que pasaron a pendiente) | R14 (HU05: avance guardado del invitado) |
 | `caminos.js` | `caminosAlAprobar` | cursos, estados, código | `seHabilitan`, `caminoAbierto`, `porCreditos`, `aristas` | R9 |
 | `caminos.js` | `consecuenciasAlDesaprobar` | cursos, código | `bloqueados`, `creditos`, `aristas` | R10 |
 | `carga.js` | `validarCarga` | cursos, estados, selección de códigos, opción `invicto` | `total`, `maximo`, `errores`, `avisos`, `noExonerables` | R11 |
@@ -176,3 +177,4 @@ Cada fila es una prueba. El resultado debe coincidir exactamente, incluido el or
 | D32 | `semestreAprobable` | `{}`, semestre 4 | `false` (IS-282 bloqueado) | HU05 |
 | D33 | `semestreAprobable` | `{IS-182, IS-281: aprobado}`, semestre 4 | `true` | HU05 |
 | D34 | `validarCarga` | `{ZZ-125, ZZ-001: aprobado}`, `[IS-884, IS-882]`, `invicto: false` | `total: 6`, errores `[{tipo:'mas_de_un_electivo', cursos:['IS-882','IS-884']}]` | HU11 |
+| D35 | `normalizarEstados` | `{IS-282: aprobado, XX-999: aprobado, IS-181: 'otro'}` | `estados: {}`, `desmarcados: ['IS-282']` (XX-999 no existe e 'otro' no es un estado: se descartan sin listarse) | HU05 |
