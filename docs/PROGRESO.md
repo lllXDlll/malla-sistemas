@@ -4,7 +4,7 @@ El agente actualiza este archivo al terminar cada tarea o historia. El usuario l
 
 Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la causa) · `hecha`.
 
-## Sprint actual: 2 (Sprint 1 terminado el 2026-12-06)
+## Sprint actual: 3 (Sprint 1 y Sprint 2 terminados el 2026-12-06)
 
 ## Historias
 
@@ -16,10 +16,10 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU01 | Ver la malla por semestre | 1 | hecha | 2026-12-06 | Chrome sin interfaz: 10 columnas, 62 tarjetas, electivos punteados, móvil con 10 bloques plegables, error con Reintentar; créditos por semestre con un solo electivo; el usuario confirmó la pantalla |
 | HU02 | Ver el detalle de un curso | 1 | hecha | 2026-12-06 | Chrome sin interfaz: IS-281 (3 cr, HT 2, HP 0, HL 2, IS-182, desbloquea IS-282, IS-286, IS-381), IS-487 Mínimo 85, Esc y Cerrar devuelven el foco; el usuario confirmó la pantalla |
 | HU16 | Verificar el plan por MCP | 1 | hecha | 2026-12-06 | d1_studio: tabla por tipo igual a docs/03 sección 7; IS-582←IS-581 igual en D1, API y panel de la página |
-| HU05 | Registrar cursos aprobados y desaprobados | 2 | pendiente | | |
-| HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | pendiente | | |
-| HU03 | Resaltar la cadena de prerrequisitos | 2 | pendiente | | |
-| HU06 | Aviso al desmarcar un curso con dependientes | 2 | pendiente | | |
+| HU05 | Registrar cursos aprobados y desaprobados | 2 | hecha | 2026-12-06 | D01-D03, D08, D28, D29, D31-D33, D35 automáticas; Chrome sin interfaz en la URL pública: contador 8 con MA-181 y LE-181, FI-181 "Volver a llevar", IS-282 bloqueado con selector deshabilitado, botón del semestre IV deshabilitado, avance conservado al recargar; confirmado por el usuario |
+| HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | hecha | 2026-12-06 | D04-D07, D09, D10 automáticas; página: con IS-181 e IS-182, IS-281 e IS-283 habilitados e IS-282 "Falta IS-281"; IS-380 "Faltan N créditos (mínimo 63)"; confirmado por el usuario |
+| HU03 | Resaltar la cadena de prerrequisitos | 2 | hecha | 2026-12-06 | D11, D12, D24, D25 y calcularRuta automáticas; página: 33 líneas alineadas (también tras marcar y al cambiar el ancho), IS-581 resalta MA-181, ES-282, IS-481, IS-482 e IS-582, Esc lo quita y devuelve el foco; sin líneas en móvil; confirmado por el usuario |
+| HU06 | Aviso al desmarcar un curso con dependientes | 2 | hecha | 2026-12-06 | D13, D26, D27, D30 automáticas; página: aviso "Se desmarcará IS-282…" a pendiente y a desaprobado, Cancelar y Esc no cambian nada, cascada IS-182, IS-380 desmarcado al bajar de 63 créditos; confirmado por el usuario |
 | HU17 | Crear una cuenta | 3 | pendiente | | |
 | HU18 | Iniciar y cerrar sesión | 3 | pendiente | | |
 | HU19 | Guardar mi avance individual en la nube | 3 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Cierre del Sprint 2 · HU05, HU09, HU03, HU06
+
+- **Archivos:** front/public/js/dominio/ (elegibilidad, caminos, coherencia), aplicacion/marcar-estado.js, infraestructura/progreso-local.js, ui/malla.js, ui/lineas-svg.js, ui/detalle.js, main.js, index.html; front/test/dominio/, test/aplicacion/, test/infraestructura/, test/lineas-svg.test.js, test/malla.test.js; docs/01 (clave de localStorage), docs/02 (normalizarEstados y D35)
+- **Comando:** npm test (back 41/41, front 68/68; las pruebas del dominio se escribieron primero y fallaron); MCP `execute` procedimiento F (10 assets nuevos con hash y tamaño comprobados antes de subir; el back no se tocó); Chrome sin interfaz contra la URL pública en escritorio y móvil
+- **Resultado:** demo del sprint: con IS-181 e IS-182 aprobados, IS-281 e IS-283 habilitados e IS-282 "Falta IS-281"; al seleccionar IS-581 se resaltan IS-482 e IS-582 (y MA-181, ES-282, IS-481). Aviso y cascada de HU06 correctos, sin errores de consola. El usuario probó la página y confirmó que todo está correcto.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** el selector de estado es el segmentado de Stitch (Pend., Apr., Des.) con aria-label completo. El avance del invitado vive en localStorage (clave malla-sistemas:progreso-invitado) y se limpia al cargar con normalizarEstados. Siguiente: Sprint 3.
 
 ### 2026-12-06 · Cierre del Sprint 1 · HU01, HU02
 
