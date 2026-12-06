@@ -11,8 +11,8 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | ID | Historia | Sprint | Estado | Fecha | Evidencia |
 | --- | --- | --- | --- | --- | --- |
 | HU15 | Cargar el plan en D1 local y remoto | 1 | hecha | 2026-12-06 | Procedimiento M dos veces: 62/33/3, 2.ª ejecución 0 escrituras; FK rechaza XX-999 |
-| HU13 | Consultar el catálogo por API | 1 | pendiente | | |
-| HU14 | Recibir errores claros de la API | 1 | pendiente | | |
+| HU13 | Consultar el catálogo por API | 1 | hecha | 2026-12-06 | curl: /api/cursos 62 cursos ordenados, booleanos; IS-281 desbloquea IS-282, IS-286, IS-381; /api/requisitos 3 filas; una consulta SQL (prueba con repositorio falso y D1 falso) |
+| HU14 | Recibir errores claros de la API | 1 | hecha | 2026-12-06 | curl: XX-999 404 no_encontrado; POST /api/cursos 405 Allow: GET; /api/inexistente 404 JSON; 500 genérico con prueba automática |
 | HU01 | Ver la malla por semestre | 1 | pendiente | | |
 | HU02 | Ver el detalle de un curso | 1 | pendiente | | |
 | HU16 | Verificar el plan por MCP | 1 | pendiente | | |
@@ -40,9 +40,9 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | Sufijo del equipo | e07 |
 | Cuenta de Cloudflare (sin correo completo) | Única cuenta de la sesión MCP (ID 82ea…49bd) |
 | UUID de D1 `malla-sistemas-e07` | d80ed767-1be9-4511-9f2c-ff34dd424cfe |
-| URL pública del front | |
+| URL pública del front | https://malla-front-e07.jorsh-salvatierra-27.workers.dev |
 | Versión de Node | v24.18.0 |
-| `compatibility_date` usada | |
+| `compatibility_date` usada | 2026-12-06 (back y front) |
 | Iteraciones PBKDF2 y tiempo medido | |
 | Clave de sitio de Turnstile (pública) | |
 
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tarea 1.7 · HU13, HU14
+
+- **Archivos:** front/public/index.html (provisional)
+- **Comando:** MCP `cloudflare` `execute`: procedimiento B (PUT workers/scripts/malla-api-e07 con 13 módulos, POST subdomain enabled:false) y procedimiento F (assets-upload-session, workers/assets/upload, PUT workers/scripts/malla-front-e07, POST subdomain enabled:true); `curl -i` contra la URL del front
+- **Resultado:** SHA-256 de los 13 módulos subidos igual al local. Back: subdominio enabled:false, previews_enabled:false, binding DB al UUID de D1, sin secretos. Front: manifiesto con hash SHA-256 truncado a 32 hex aceptado, bindings API y ASSETS, subdominio activo. curl -I / → 200 text/html. /api/cursos → 200, 62 cursos, orden semestre+código, 33 prerrequisitos en total, IS-281 [IS-182], LE-181 [], IS-882 electivo true y mínimo 126, IS-582 noExonerable true y mínimo 63. /api/cursos/IS-281 → 200 desbloquea IS-282, IS-286, IS-381. /api/cursos/XX-999 → 404 no_encontrado. /api/requisitos → 200 con 3 filas. POST /api/cursos → 405 Allow: GET. /api/inexistente → 404 JSON. La URL workers.dev del back responde el 404 de texto de Cloudflare (no llega al Worker).
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** se confirma que el hash de 32 hex del manifiesto funciona (riesgo anotado en el diseño).
 
 ### 2026-12-06 · Tarea 1.4 · HU15
 
