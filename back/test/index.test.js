@@ -31,3 +31,9 @@ test('las rutas del catálogo están conectadas al binding DB', async (t) => {
   assert.equal(respuesta.status, 500);
   assert.equal((await respuesta.json()).error.codigo, 'error_interno');
 });
+
+test('las rutas de cuentas están conectadas: /api/me sin cookie da 401 sin tocar D1', async () => {
+  const respuesta = await pedir('/api/me');
+  assert.equal(respuesta.status, 401);
+  assert.equal((await respuesta.json()).error.codigo, 'no_autenticado');
+});

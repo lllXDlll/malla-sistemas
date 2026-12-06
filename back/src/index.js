@@ -1,6 +1,6 @@
 // Raíz de composición del back (docs/01-ARQUITECTURA.md sección 3).
-// Sprint 1: solo existe el módulo catalogo; cuentas y progreso llegan en el Sprint 3.
 import { crearModuloCatalogo } from './modules/catalogo/index.js';
+import { crearModuloCuentas } from './modules/cuentas/index.js';
 import { crearRouter } from './shared/http/router.js';
 import { errorJson } from './shared/http/respuestas.js';
 
@@ -11,7 +11,8 @@ export default {
       return errorJson(404, 'no_encontrado', 'Recurso no encontrado.');
     }
     const catalogo = crearModuloCatalogo({ env });
-    const enrutar = crearRouter([...catalogo.rutas]);
+    const cuentas = crearModuloCuentas({ env });
+    const enrutar = crearRouter([...catalogo.rutas, ...cuentas.rutas]);
     return enrutar(request);
   },
 };

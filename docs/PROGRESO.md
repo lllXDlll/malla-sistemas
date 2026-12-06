@@ -43,7 +43,7 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | URL pública del front | https://malla-front-e07.jorsh-salvatierra-27.workers.dev |
 | Versión de Node | v24.18.0 |
 | `compatibility_date` usada | 2026-12-06 (back y front) |
-| Iteraciones PBKDF2 y tiempo medido | |
+| Iteraciones PBKDF2 y tiempo medido | 100 000. Node v24.18.0: 37,1 a 40,0 ms por derivación (promedio 38,7 ms de 5). Falta la medición en el Worker desplegado (P07) |
 | Clave de sitio de Turnstile (pública) | |
 
 ## Bitácora
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tareas 1.1, 2.1 y 2.2 del Sprint 3 · HU17, HU19
+
+- **Archivos:** back/migrations/0002_cuentas.sql, back/migrations/0003_progreso.sql, back/src/modules/cuentas/infrastructure/hasher-pbkdf2.js, back/test/cuentas/hasher-pbkdf2.test.js
+- **Comando:** script de medición en Node (`crypto.subtle.deriveBits` PBKDF2-SHA256, 100 000 iteraciones, 256 bits, 5 corridas con tiempo antes y después)
+- **Resultado:** 37,2 / 39,6 / 40,0 / 37,1 / 39,5 ms; promedio 38,7 ms. Pruebas del hasher 6/6.
+- **¿Coincide con lo esperado?:** sí (es la referencia que pide P07)
+- **Notas:** en Node, una derivación supera los 10 ms de CPU del plan gratuito. Se mantienen las 100 000 iteraciones (defecto de P07) hasta medir en el Worker desplegado: si aparece el error 1102, se bajan y se avisa al usuario. Las migraciones aún no se aplicaron: el MCP de Cloudflare pidió volver a iniciar sesión.
 
 ### 2026-12-06 · Cierre del Sprint 2 · HU05, HU09, HU03, HU06
 
