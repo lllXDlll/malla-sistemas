@@ -1,0 +1,91 @@
+// Panel de detalle de un curso (HU02). Se abre al hacer clic en una tarjeta y se cierra con Esc o Cerrar;
+// al cerrar, el foco vuelve a la tarjeta que lo abrió.
+import { escaparHtml, textoMinimoCreditos, tipoDe } from './malla.js';
+
+function chips(codigos, vacio, clases) {
+  if (codigos.length === 0) {
+    return `<p class="font-body text-body-sm text-light-on-surface-variant">${vacio}</p>`;
+  }
+  return `<ul class="flex flex-wrap gap-2">${codigos
+    .map((codigo) => `<li class="inline-flex items-center px-3 py-1 rounded-full border font-mono text-mono-code ${clases}">${escaparHtml(codigo)}</li>`)
+    .join('')}</ul>`;
+}
+
+function contenidoCurso({ curso, desbloquea }) {
+  const tipo = tipoDe(curso);
+  const extras = [
+    curso.electivo ? 'Electivo' : '',
+    curso.noExonerable ? 'No exonerable' : '',
+  ].filter(Boolean)
+    .map((texto) => `<span class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">${texto}</span>`)
+    .join('');
+  return `
+    <div class="flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2 py-0.5 rounded-sm ${tipo.insignia} font-label text-label-sm">${tipo.etiqueta}</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${curso.creditos} créditos</span>
+        ${extras}
+      </div>
+      <h2 id="panel-detalle-titulo" class="font-headline text-headline-sm text-light-on-surface">
+        ${escaparHtml(curso.codigo)} · ${escaparHtml(curso.nombre)}
+      </h2>
+      <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+        <abbr title="Horas de teoría">HT</abbr> ${curso.ht} · <abbr title="Horas de práctica">HP</abbr> ${curso.hp} · <abbr title="Horas de laboratorio">HL</abbr> ${curso.hl}
+      </p>
+    </div>
+    <section class="flex flex-col gap-2" aria-labelledby="panel-prerrequisitos">
+      <h3 id="panel-prerrequisitos" class="font-label text-label-md text-light-on-surface-variant">Prerrequisitos</h3>
+      ${chips(curso.prerrequisitos, 'Ninguno', 'bg-light-surface-container text-light-on-surface border-light-outline-variant')}
+    </section>
+    <section class="flex flex-col gap-2" aria-labelledby="panel-desbloquea">
+      <h3 id="panel-desbloquea" class="font-label text-label-md text-light-on-surface-variant">Desbloquea</h3>
+      ${chips(desbloquea, 'Ningún curso', 'bg-status-open-path-bg text-on-status-open-path-bg border-status-open-path')}
+    </section>
+    <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+      <p class="font-body text-body-sm text-light-on-surface">${textoMinimoCreditos(curso.creditosMinimos)}</p>
+    </div>`;
+}
+
+export function crearPanelDetalle({ documento = document, catalogo }) {
+  const panel = documento.getElementById('panel-detalle');
+  const fondo = documento.getElementById('panel-fondo');
+  const cuerpo = documento.getElementById('panel-detalle-cuerpo');
+  const botonesCerrar = [...documento.querySelectorAll('[data-cerrar-panel]')];
+  let origen = null;
+  let peticion = 0;
+
+  function cerrar() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    fondo.hidden = true;
+    peticion += 1;
+    if (origen?.isConnected) origen.focus();
+    origen = null;
+  }
+
+  async function abrir(codigo, tarjeta) {
+    origen = tarjeta;
+    const actual = ++peticion;
+    cuerpo.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant" role="status">Cargando el curso…</p>';
+    panel.setAttribute('aria-label', `Detalle del curso ${codigo}`);
+    panel.hidden = false;
+    fondo.hidden = false;
+    botonesCerrar[0]?.focus();
+    try {
+      const datos = await catalogo.obtenerCurso(codigo);
+      if (actual !== peticion) return;
+      cuerpo.innerHTML = contenidoCurso(datos);
+    } catch (error) {
+      if (actual !== peticion) return;
+      cuerpo.innerHTML = `<p class="font-body text-body-md text-on-status-blocked-bg" role="alert">No se pudo cargar el curso: ${escaparHtml(error.message)}</p>`;
+    }
+  }
+
+  for (const boton of botonesCerrar) boton.addEventListener('click', cerrar);
+  fondo.addEventListener('click', cerrar);
+  documento.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') cerrar();
+  });
+
+  return { abrir, cerrar };
+}

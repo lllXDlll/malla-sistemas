@@ -13,8 +13,8 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU15 | Cargar el plan en D1 local y remoto | 1 | hecha | 2026-12-06 | Procedimiento M dos veces: 62/33/3, 2.ª ejecución 0 escrituras; FK rechaza XX-999 |
 | HU13 | Consultar el catálogo por API | 1 | hecha | 2026-12-06 | curl: /api/cursos 62 cursos ordenados, booleanos; IS-281 desbloquea IS-282, IS-286, IS-381; /api/requisitos 3 filas; una consulta SQL (prueba con repositorio falso y D1 falso) |
 | HU14 | Recibir errores claros de la API | 1 | hecha | 2026-12-06 | curl: XX-999 404 no_encontrado; POST /api/cursos 405 Allow: GET; /api/inexistente 404 JSON; 500 genérico con prueba automática |
-| HU01 | Ver la malla por semestre | 1 | pendiente | | |
-| HU02 | Ver el detalle de un curso | 1 | pendiente | | |
+| HU01 | Ver la malla por semestre | 1 | en curso | 2026-12-06 | Chrome sin interfaz: 10 columnas, 62 tarjetas, electivos punteados, móvil con 10 bloques plegables, error con Reintentar. Falta la confirmación del usuario |
+| HU02 | Ver el detalle de un curso | 1 | en curso | 2026-12-06 | Chrome sin interfaz: IS-281 (3 cr, HT 2, HP 0, HL 2, IS-182, desbloquea IS-282, IS-286, IS-381), IS-487 Mínimo 85, Esc y Cerrar devuelven el foco. Falta la confirmación del usuario |
 | HU16 | Verificar el plan por MCP | 1 | pendiente | | |
 | HU05 | Registrar cursos aprobados y desaprobados | 2 | pendiente | | |
 | HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tarea 1.8 · HU01, HU02
+
+- **Archivos:** front/public/index.html (adaptado de stitch/malla_curricular, malla_detalle_abierto y malla_estados_de_la_p_gina), front/public/js/tailwind-config.js, main.js, infraestructura/api-cliente.js, infraestructura/catalogo-api.js, ui/malla.js, ui/detalle.js; pruebas front/test/api-cliente, catalogo-api y malla
+- **Comando:** npm test (back 41/41, front 13/13); grep de códigos de curso en front/public (ninguno); MCP `execute` procedimiento F (7 assets, hashes iguales al local); Chrome sin interfaz controlado por DevTools (script en el scratchpad, sin dependencias)
+- **Resultado:** 10 columnas con 6, 6, 6, 6, 6, 5, 6, 7, 7, 7 cursos (62); créditos por semestre 22, 20, 21, 22, 22, 19, 21, 25, 24, 24 (calculados desde la API, incluyen electivos); los 6 electivos con borde punteado y el resto sólido; franja de color y texto del tipo en cada tarjeta. Detalle IS-281: Específico, 3 créditos, HT 2 · HP 0 · HL 2, prerrequisito IS-182, desbloquea IS-282, IS-286, IS-381. IS-487: Mínimo 85 créditos aprobados. Esc y Cerrar ocultan el panel y devuelven el foco a la tarjeta; Enter sobre una tarjeta abre el detalle. Móvil (390 px): la grilla se oculta, 10 bloques plegables, el primero abierto, sin desbordamiento horizontal. Con /api/cursos fallando: estado de error con "No se pudo conectar con el servidor." y foco en Reintentar; al reintentar carga los 62 cursos. Sin errores en la consola.
+- **¿Coincide con lo esperado?:** sí; falta la revisión del usuario en su navegador (escritorio y móvil)
+- **Notas:** fuera de este sprint quedan el selector de estado, las líneas, los filtros y los enlaces a Planificador, Mi avance e Iniciar sesión (sus páginas aún no existen).
 
 ### 2026-12-06 · Tarea 1.7 · HU13, HU14
 

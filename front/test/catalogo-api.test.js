@@ -1,0 +1,29 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { crearCatalogoApi } from '../public/js/infraestructura/catalogo-api.js';
+
+function clienteFalso(respuestas) {
+  const rutas = [];
+  return {
+    rutas,
+    async obtenerJson(ruta) {
+      rutas.push(ruta);
+      return respuestas[ruta];
+    },
+  };
+}
+
+test('listarCursos pide /api/cursos y devuelve la lista', async () => {
+  const cliente = clienteFalso({ '/api/cursos': { cursos: [{ codigo: 'LE-181' }] } });
+  assert.deepEqual(await crearCatalogoApi(cliente).listarCursos(), [{ codigo: 'LE-181' }]);
+  assert.deepEqual(cliente.rutas, ['/api/cursos']);
+});
+
+test('obtenerCurso pide /api/cursos/:codigo codificado y devuelve curso y desbloquea', async () => {
+  const cuerpo = { curso: { codigo: 'IS-281' }, desbloquea: ['IS-282', 'IS-286', 'IS-381'] };
+  const cliente = clienteFalso({ '/api/cursos/IS-281': cuerpo });
+  assert.deepEqual(await crearCatalogoApi(cliente).obtenerCurso('IS-281'), cuerpo);
+  const otro = clienteFalso({});
+  await crearCatalogoApi(otro).obtenerCurso('A/B C');
+  assert.deepEqual(otro.rutas, ['/api/cursos/A%2FB%20C']);
+});
