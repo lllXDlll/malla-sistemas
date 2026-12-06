@@ -1,0 +1,60 @@
+# Progreso
+
+El agente actualiza este archivo al terminar cada tarea o historia. El usuario lo revisa al final de cada sprint.
+
+Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la causa) · `hecha`.
+
+## Sprint actual: 1
+
+## Historias
+
+| ID | Historia | Sprint | Estado | Fecha | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| HU15 | Cargar el plan en D1 local y remoto | 1 | pendiente | | |
+| HU13 | Consultar el catálogo por API | 1 | pendiente | | |
+| HU14 | Recibir errores claros de la API | 1 | pendiente | | |
+| HU01 | Ver la malla por semestre | 1 | pendiente | | |
+| HU02 | Ver el detalle de un curso | 1 | pendiente | | |
+| HU16 | Verificar el plan por MCP | 1 | pendiente | | |
+| HU05 | Registrar cursos aprobados y desaprobados | 2 | pendiente | | |
+| HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | pendiente | | |
+| HU03 | Resaltar la cadena de prerrequisitos | 2 | pendiente | | |
+| HU06 | Aviso al desmarcar un curso con dependientes | 2 | pendiente | | |
+| HU17 | Crear una cuenta | 3 | pendiente | | |
+| HU18 | Iniciar y cerrar sesión | 3 | pendiente | | |
+| HU19 | Guardar mi avance individual en la nube | 3 | pendiente | | |
+| HU21 | Ver en verde lo que se libera al aprobar | 4 | pendiente | | |
+| HU22 | Ver en rojo lo que se bloquea al desaprobar | 4 | pendiente | | |
+| HU07 | Ver el avance hacia el grado | 4 | pendiente | | |
+| HU10 | Armar la carga del semestre con límite de créditos | 5 | pendiente | | |
+| HU11 | Controlar los electivos | 5 | pendiente | | |
+| HU12 | Avisar sobre cursos no exonerables | 5 | pendiente | | |
+| HU20 | Pasar mi avance de invitado a mi cuenta | 5 | pendiente | | |
+| HU08 | Exportar e importar el avance | 5 | pendiente | | |
+| HU04 | Buscar y filtrar cursos | 5 | pendiente | | |
+
+## Datos del entorno
+
+| Dato | Valor |
+| --- | --- |
+| Sufijo del equipo | e07 |
+| Cuenta de Cloudflare (sin correo completo) | |
+| UUID de D1 `malla-sistemas-e07` | |
+| URL pública del front | |
+| Versión de Node | |
+| `compatibility_date` usada | |
+| Iteraciones PBKDF2 y tiempo medido | |
+| Clave de sitio de Turnstile (pública) | |
+
+## Bitácora
+
+Una entrada por tarea, la más reciente arriba. Nunca pegues tokens, contraseñas, hashes ni correos completos.
+
+Formato de cada entrada:
+
+- **Fecha · tarea · historia:** por ejemplo, 2026-12-08 · Tarea 1.4 · HU15
+- **Archivos:** lista de archivos creados o modificados
+- **Comando:** lo que se ejecutó
+- **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
+- **¿Coincide con lo esperado?:** sí o no
+- **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados

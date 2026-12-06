@@ -1,0 +1,750 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malla Curricular — Escuela Profesional de Ingeniería de Sistemas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'type-general': '#2563EB',
+        'on-type-general': '#FFFFFF',
+        'type-general-bg': '#EFF6FF',
+        'on-type-general-bg': '#1E40AF',
+        'type-especifico': '#D97706',
+        'on-type-especifico': '#2A2A2A',
+        'type-especifico-bg': '#FFFBEB',
+        'on-type-especifico-bg': '#92400E',
+        'type-especialidad': '#7C3AED',
+        'on-type-especialidad': '#FFFFFF',
+        'type-especialidad-bg': '#F5F3FF',
+        'on-type-especialidad-bg': '#5B21B6',
+        'type-extracurricular': '#475569',
+        'on-type-extracurricular': '#FFFFFF',
+        'type-extracurricular-bg': '#F1F5F9',
+        'on-type-extracurricular-bg': '#334155',
+        'status-available': '#15803D',
+        'on-status-available': '#FFFFFF',
+        'status-available-bg': '#DCFCE7',
+        'on-status-available-bg': '#14532D',
+        'status-open-path': '#047857',
+        'on-status-open-path': '#FFFFFF',
+        'status-open-path-bg': '#ECFDF5',
+        'on-status-open-path-bg': '#065F46',
+        'status-blocked': '#B91C1C',
+        'on-status-blocked': '#FFFFFF',
+        'status-blocked-bg': '#FEF2F2',
+        'on-status-blocked-bg': '#991B1B',
+        'status-retake': '#DC2626',
+        'on-status-retake': '#FFFFFF',
+        'status-retake-bg': '#FFF5F5',
+        'on-status-retake-bg': '#991B1B',
+        'status-locked': '#64748B',
+        'on-status-locked': '#FFFFFF',
+        'status-locked-bg': '#F8FAFC',
+        'on-status-locked-bg': '#475569',
+        'arrow-math': '#DC2626',
+        'arrow-systems': '#7C3AED',
+        'arrow-infra': '#854D0E',
+        'arrow-comm': '#2563EB',
+        'arrow-thesis': '#0284C7',
+        'arrow-security': '#1E3A8A',
+        'arrow-algebra': '#15803D',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-code': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barra superior común -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 lg:px-6 py-3">
+      <div class="max-w-[1960px] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            Malla Curricular
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Escuela Profesional de Ingeniería de Sistemas · Plan 2018
+          </p>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+          <a href="#malla" aria-current="page" class="px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Malla</span>
+          </a>
+          <a href="#planificador" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Planificador</span>
+          </a>
+          <a href="#avance" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Mi avance</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">
+              Créditos aprobados: 12
+            </span>
+          </div>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Iniciar sesión</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Franja de herramientas y leyenda -->
+    <section aria-label="Herramientas y filtros" class="bg-light-surface-container-low border-b border-light-outline-variant px-4 lg:px-6 py-3">
+      <div class="max-w-[1960px] mx-auto flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- COMPONENT: searchbar-standard -->
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-2" onsubmit="return false;">
+              <label for="search-course" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                <span data-design-text-token="label-md">Buscar curso</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-2.5 pointer-events-none" aria-hidden="true">search</span>
+                <input id="search-course" type="search" placeholder="Código o nombre" class="w-52 sm:w-60 pl-8 pr-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-sm placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </div>
+            </form>
+
+            <!-- Filtros tipo chip -->
+            <div role="group" aria-label="Filtrar por tipo de curso" class="flex flex-wrap items-center gap-1.5" id="filter-chips">
+              <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" data-filter="todos" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Todos</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" data-filter="electivo" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Electivos</span>
+              </button>
+              <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" data-filter="general" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-type-general" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">General</span>
+              </button>
+              <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" data-filter="especifico" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-type-especifico" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Específico</span>
+              </button>
+              <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" data-filter="especialidad" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-type-especialidad" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Especialidad</span>
+              </button>
+              <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" data-filter="extracurricular" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-type-extracurricular" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Extracurricular</span>
+              </button>
+            </div>
+
+            <!-- COMPONENT: button-secondary -->
+            <button id="btn-clear-filters" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Leyenda compacta -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-2 border-t border-light-outline-variant text-light-on-surface-variant">
+          <div class="flex flex-wrap items-center gap-3">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Tipo:</span>
+            <span class="inline-flex items-center gap-1 font-body text-body-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-type-general" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm">General</span>
+            </span>
+            <span class="inline-flex items-center gap-1 font-body text-body-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-type-especifico" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm">Específico</span>
+            </span>
+            <span class="inline-flex items-center gap-1 font-body text-body-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-type-especialidad" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm">Especialidad</span>
+            </span>
+            <span class="inline-flex items-center gap-1 font-body text-body-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-type-extracurricular" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm">Extracurricular</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm">
+              <span class="w-4 h-3 rounded-sm border border-dashed border-light-on-surface-variant inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm">Borde punteado = Electivo</span>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Estado:</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-status-available-bg text-on-status-available-bg font-label text-label-sm">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">lock_open</span>
+              <span data-design-text-token="label-sm">Se habilita</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-status-open-path-bg text-on-status-open-path-bg font-label text-label-sm">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">trending_flat</span>
+              <span data-design-text-token="label-sm">Camino abierto</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-status-blocked-bg text-on-status-blocked-bg font-label text-label-sm">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">lock</span>
+              <span data-design-text-token="label-sm">Bloqueado por…</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-status-retake-bg border border-status-retake text-on-status-retake-bg font-label text-label-sm">
+              <span class="material-symbols-outlined text-xs" aria-hidden="true">replay</span>
+              <span data-design-text-token="label-sm">Volver a llevar</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenido principal -->
+    <main id="malla" class="flex-1 p-4 lg:p-6">
+      <!-- Vista Escritorio: Cuadrícula de 10 columnas con capa SVG trasera -->
+      <div class="hidden md:block overflow-x-auto pb-4">
+        <div id="malla-canvas" class="relative min-w-[2020px] bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4">
+          <!-- Encabezados de Serie (5 series x 2 columnas) -->
+          <div class="grid grid-cols-10 gap-5 mb-2">
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 100</span>
+            </div>
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 200</span>
+            </div>
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 300</span>
+            </div>
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 400</span>
+            </div>
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 500</span>
+            </div>
+          </div>
+
+          <!-- Capa SVG libre detrás de las tarjetas para líneas de prerrequisitos -->
+          <div id="grid-stage" class="relative">
+            <svg id="prereq-layer" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></svg>
+            <div id="desktop-columns" class="relative z-10 grid grid-cols-10 gap-5 items-start"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista Celular: Bloques plegables por semestre -->
+      <div id="mobile-accordions" class="md:hidden flex flex-col gap-3"></div>
+    </main>
+
+  </div>
+
+  <script>
+    const SEMESTERS = [
+      { id: 1, roman: 'I', credits: 22 },
+      { id: 2, roman: 'II', credits: 20 },
+      { id: 3, roman: 'III', credits: 20 },
+      { id: 4, roman: 'IV', credits: 22 },
+      { id: 5, roman: 'V', credits: 22 },
+      { id: 6, roman: 'VI', credits: 19 },
+      { id: 7, roman: 'VII', credits: 21 },
+      { id: 8, roman: 'VIII', credits: 22 },
+      { id: 9, roman: 'IX', credits: 21 },
+      { id: 10, roman: 'X', credits: 21 },
+    ];
+
+    const COURSES = [
+      // Semestre I
+      { sem: 1, code: 'LE-181', name: 'Comunicación oral y escrita', cr: 3, type: 'general', state: 'aprobado' },
+      { sem: 1, code: 'MD-181', name: 'Metodología del trabajo universitario', cr: 3, type: 'general', state: 'pendiente' },
+      { sem: 1, code: 'BI-181', name: 'Ciencias naturales y medio ambiente', cr: 5, type: 'general', state: 'pendiente' },
+      { sem: 1, code: 'MA-181', name: 'Matemática básica', cr: 5, type: 'general', state: 'aprobado' },
+      { sem: 1, code: 'FI-181', name: 'Filosofía', cr: 3, type: 'general', state: 'desaprobado', status: { kind: 'retake', icon: 'replay', text: 'Volver a llevar' } },
+      { sem: 1, code: 'IS-181', name: 'Fundamentos de sistemas de información', cr: 3, type: 'especifico', state: 'pendiente' },
+      { sem: 1, code: 'EC-181', name: 'Ajedrez', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre II
+      { sem: 2, code: 'LE-182', name: 'Comprensión y producción de textos', cr: 4, type: 'general', state: 'pendiente' },
+      { sem: 2, code: 'CS-182', name: 'Sociedad y cultura', cr: 3, type: 'general', state: 'pendiente' },
+      { sem: 2, code: 'HI-182', name: 'Realidad nacional y mundial', cr: 3, type: 'general', state: 'pendiente' },
+      { sem: 2, code: 'AD-182', name: 'Liderazgo y gestión', cr: 3, type: 'general', state: 'pendiente' },
+      { sem: 2, code: 'PS-182', name: 'Psicología y desarrollo humano', cr: 3, type: 'general', state: 'pendiente' },
+      { sem: 2, code: 'IS-182', name: 'Algoritmos y solución de problemas', cr: 4, type: 'especifico', state: 'aprobado' },
+      { sem: 2, code: 'EC-182', name: 'Folklore', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre III
+      { sem: 3, code: 'MA-281', name: 'Cálculo I', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 3, code: 'FS-281', name: 'Física I', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 3, code: 'IS-281', name: 'Estructura de datos fundamentales y algoritmos', cr: 3, type: 'especifico', state: 'pendiente', status: { kind: 'available', icon: 'lock_open', text: 'Se habilita' } },
+      { sem: 3, code: 'IS-283', name: 'Teoría general de sistemas', cr: 3, type: 'especifico', state: 'pendiente' },
+      { sem: 3, code: 'AD-285', name: 'Seminario y gestión empresarial', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 3, code: 'MA-283', name: 'Álgebra lineal', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 3, code: 'EC-281', name: 'Deportes menores', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre IV
+      { sem: 4, code: 'MA-282', name: 'Cálculo II', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 4, code: 'FS-282', name: 'Física II', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 4, code: 'IS-282', name: 'Programación orientada a objetos', cr: 4, type: 'especifico', state: 'pendiente', status: { kind: 'open-path', icon: 'trending_flat', text: 'Camino abierto' } },
+      { sem: 4, code: 'ES-282', name: 'Estadística y probabilidades', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 4, code: 'IS-286', name: 'Modelado de análisis de software', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 4, code: 'MA-284', name: 'Matemática discreta', cr: 2, type: 'especialidad', state: 'pendiente' },
+      { sem: 4, code: 'EC-282', name: 'Arte musical', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre V
+      { sem: 5, code: 'IS-385', name: 'Métodos Numéricos', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 5, code: 'IS-381', name: 'Modelamiento de datos', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 5, code: 'IS-383', name: 'Sistemas eléctricos y electrónicos', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 5, code: 'IS-389', name: 'Gestión de procesos de negocios', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 5, code: 'IS-387', name: 'Diseño de software', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 5, code: 'ES-381', name: 'Estadística Aplicada', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 5, code: 'EC-381', name: 'Teatro', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre VI
+      { sem: 6, code: 'IS-382', name: 'Gestión de entornos de bases de datos', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 6, code: 'IS-384', name: 'Sistemas digitales y arquitectura de computadoras', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 6, code: 'IS-380', name: 'Sistemas operativos', cr: 4, type: 'especialidad', state: 'pendiente', disabled: true, status: { kind: 'locked', icon: 'lock', text: 'Faltan 51 créditos (mínimo 63)' } },
+      { sem: 6, code: 'IS-386', name: 'Innovación tecnológica, creatividad y emprendimiento', cr: 3, type: 'especifico', state: 'pendiente' },
+      { sem: 6, code: 'IS-388', name: 'Construcción y evolución de software', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 6, code: 'EC-382', name: 'Oratoria', cr: 2, type: 'extracurricular', state: 'pendiente' },
+
+      // Semestre VII
+      { sem: 7, code: 'IS-483', name: 'Gestión de datos e información', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 7, code: 'DE-481', name: 'Derecho informático', cr: 2, type: 'especialidad', state: 'pendiente' },
+      { sem: 7, code: 'IS-485', name: 'Redes de datos', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 7, code: 'IS-487', name: 'Gestión de riesgos y seguridad de TI', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 7, code: 'IS-481', name: 'Metodología de la investigación científica', cr: 4, type: 'especifico', state: 'pendiente' },
+      { sem: 7, code: 'IS-489', name: 'Pruebas y aseguramiento de calidad de software', cr: 3, type: 'especialidad', state: 'pendiente' },
+
+      // Semestre VIII
+      { sem: 8, code: 'IS-480', name: 'Servicio social universitario', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 8, code: 'IS-482', name: 'Seminario de tesis I', cr: 4, type: 'especialidad', state: 'pendiente', nonExonerable: true },
+      { sem: 8, code: 'IS-484', name: 'Inteligencia artificial I', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 8, code: 'IS-486', name: 'Telecomunicaciones', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 8, code: 'IS-488', name: 'Arquitectura de software', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 8, code: 'IS-882', name: 'Desarrollo web', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+      { sem: 8, code: 'IS-884', name: 'Informática forense', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+
+      // Semestre IX
+      { sem: 9, code: 'IS-583', name: 'Inteligencia Artificial II', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 9, code: 'IS-581', name: 'Seminario de tesis II', cr: 3, type: 'especialidad', state: 'pendiente', nonExonerable: true, status: { kind: 'blocked', icon: 'lock', text: 'Bloqueado por IS-482' } },
+      { sem: 9, code: 'IS-589', name: 'Prácticas pre profesionales', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 9, code: 'IS-587', name: 'Computación paralela y distribuida', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 9, code: 'IS-585', name: 'Gestión de proyectos de software', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 9, code: 'IS-883', name: 'Programación de móviles', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+      { sem: 9, code: 'IS-885', name: 'Big data', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+
+      // Semestre X
+      { sem: 10, code: 'IS-580', name: 'Auditoría y control de TI', cr: 3, type: 'especialidad', state: 'pendiente' },
+      { sem: 10, code: 'IS-582', name: 'Seminario de tesis III', cr: 3, type: 'especialidad', state: 'pendiente', nonExonerable: true, status: { kind: 'blocked', icon: 'lock', text: 'Bloqueado por IS-482' } },
+      { sem: 10, code: 'IS-588', name: 'Internet de las cosas', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 10, code: 'IS-586', name: 'Transformación digital', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 10, code: 'IS-584', name: 'Comercio electrónico', cr: 4, type: 'especialidad', state: 'pendiente' },
+      { sem: 10, code: 'AD-886', name: 'Marketing empresarial', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+      { sem: 10, code: 'IS-888', name: 'Formulación y evaluación de proyectos de inversión en TI', cr: 3, type: 'especialidad', state: 'pendiente', elective: true },
+    ];
+
+    // Relaciones de prerrequisitos (con corrección: IS-481 -> IS-482 en lugar de DE-481 -> IS-482)
+    const PREREQS = [
+      ['LE-181', 'LE-182', '#2563EB'],
+      ['MA-181', 'MA-281', '#DC2626'],
+      ['MA-181', 'FS-281', '#DC2626'],
+      ['IS-181', 'IS-283', '#854D0E'],
+      ['IS-182', 'IS-281', '#7C3AED'],
+      ['MA-281', 'MA-282', '#DC2626'],
+      ['FS-281', 'FS-282', '#DC2626'],
+      ['IS-281', 'IS-282', '#7C3AED'],
+      ['IS-281', 'IS-381', '#7C3AED'],
+      ['IS-283', 'ES-282', '#DC2626'],
+      ['IS-283', 'IS-389', '#854D0E'],
+      ['IS-286', 'IS-387', '#7C3AED'],
+      ['MA-283', 'MA-284', '#15803D'],
+      ['MA-282', 'IS-385', '#DC2626'],
+      ['FS-282', 'IS-383', '#DC2626'],
+      ['ES-282', 'ES-381', '#DC2626'],
+      ['ES-282', 'IS-481', '#DC2626'],
+      ['IS-385', 'IS-382', '#7C3AED'],
+      ['IS-381', 'IS-382', '#7C3AED'],
+      ['IS-383', 'IS-384', '#DC2626'],
+      ['IS-387', 'IS-388', '#7C3AED'],
+      ['IS-382', 'IS-483', '#7C3AED'],
+      ['IS-382', 'IS-484', '#7C3AED'],
+      ['IS-380', 'IS-485', '#854D0E'],
+      ['IS-388', 'IS-489', '#7C3AED'],
+      ['IS-388', 'IS-488', '#7C3AED'],
+      ['IS-481', 'IS-482', '#0284C7'], // Corregido: Metodología de la investigación científica -> Seminario de tesis I
+      ['IS-482', 'IS-581', '#0284C7'],
+      ['IS-581', 'IS-582', '#0284C7'],
+      ['IS-483', 'IS-583', '#7C3AED'],
+      ['IS-485', 'IS-486', '#854D0E'],
+      ['IS-485', 'IS-484', '#854D0E'],
+      ['IS-484', 'IS-583', '#7C3AED'],
+      ['IS-487', 'IS-586', '#1E3A8A'],
+      ['IS-488', 'IS-585', '#7C3AED'],
+    ];
+
+    const TYPE_META = {
+      general: { label: 'General', stripe: 'border-l-type-general', badge: 'bg-type-general-bg text-on-type-general-bg' },
+      especifico: { label: 'Específico', stripe: 'border-l-type-especifico', badge: 'bg-type-especifico-bg text-on-type-especifico-bg' },
+      especialidad: { label: 'Especialidad', stripe: 'border-l-type-especialidad', badge: 'bg-type-especialidad-bg text-on-type-especialidad-bg' },
+      extracurricular: { label: 'Extracurricular', stripe: 'border-l-type-extracurricular', badge: 'bg-type-extracurricular-bg text-on-type-extracurricular-bg' },
+    };
+
+    const STATUS_STYLE = {
+      available: { id: 'card-course-available', card: 'bg-status-available-bg border-status-available', text: 'text-on-status-available-bg' },
+      'open-path': { id: 'card-course-open-path', card: 'bg-status-open-path-bg border-status-open-path', text: 'text-on-status-open-path-bg' },
+      blocked: { id: 'card-course-blocked', card: 'bg-status-blocked-bg border-status-blocked', text: 'text-on-status-blocked-bg' },
+      retake: { id: 'card-course-retake', card: 'bg-status-retake-bg border-status-retake', text: 'text-on-status-retake-bg' },
+      locked: { id: 'card-course-locked', card: 'bg-status-locked-bg border-light-outline-variant', text: 'text-on-status-locked-bg' },
+    };
+
+    function createCourseCard(course, isDesktop) {
+      const t = TYPE_META[course.type];
+      const st = course.status ? STATUS_STYLE[course.status.kind] : null;
+      const compId = st ? st.id : 'card-course-default';
+      const borderStyle = course.elective ? 'border-dashed' : 'border-solid';
+      const cardBgAndBorder = st ? st.card : 'bg-light-surface-container-lowest border-light-outline-variant';
+      const widthClass = isDesktop ? 'w-[180px]' : 'w-full';
+
+      const segBtn = (val, label) => {
+        const active = course.state === val;
+        const disabledAttr = course.disabled ? 'disabled' : '';
+        const activeCls = course.disabled
+          ? 'bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed'
+          : active
+            ? val === 'aprobado'
+              ? 'bg-light-primary text-light-on-primary'
+              : val === 'desaprobado'
+                ? 'bg-status-retake text-on-status-retake'
+                : 'bg-light-surface-container text-light-on-surface'
+            : 'text-light-on-surface-variant hover:bg-light-surface-container-low';
+        return `<button type="button" aria-pressed="${active}" ${disabledAttr} class="py-1 font-label text-label-sm transition-colors duration-state-change ${activeCls}">${label}</button>`;
+      };
+
+      const statusHtml = course.status
+        ? `<footer class="flex items-center gap-1 ${st.text}">
+             <span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">${course.status.icon}</span>
+             <span data-design-text-token="label-sm" class="font-label text-label-sm leading-tight">${course.status.text}</span>
+           </footer>`
+        : '';
+
+      const nonExonBadge = course.nonExonerable
+        ? `<span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">No exonerable</span>`
+        : '';
+
+      return `
+        <article
+          data-component-id="${compId}"
+          data-component-type="card"
+          data-component-variant="action"
+          data-course-code="${course.code}"
+          data-course-type="${course.type}"
+          data-course-elective="${Boolean(course.elective)}"
+          class="${widthClass} rounded border ${borderStyle} ${cardBgAndBorder} border-l-4 ${t.stripe} p-2.5 flex flex-col gap-2 transition-colors duration-state-change"
+        >
+          <header class="flex items-center justify-between gap-1">
+            <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">${course.code}</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${course.cr} cr</span>
+          </header>
+          <div>
+            <p data-design-text-token="label-md" data-course-title class="font-label text-label-md text-light-on-surface line-clamp-2 leading-snug">
+              ${course.name}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm ${t.badge} font-label text-label-sm">${t.label}</span>
+            ${nonExonBadge}
+          </div>
+          <div role="group" aria-label="Estado" class="grid grid-cols-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+            ${segBtn('pendiente', 'Pend.')}
+            ${segBtn('aprobado', 'Apr.')}
+            ${segBtn('desaprobado', 'Des.')}
+          </div>
+          ${statusHtml}
+        </article>
+      `;
+    }
+
+    function renderGrid() {
+      const desktopCols = document.getElementById('desktop-columns');
+      const mobileAcc = document.getElementById('mobile-accordions');
+
+      desktopCols.innerHTML = SEMESTERS.map(sem => {
+        const semCourses = COURSES.filter(c => c.sem === sem.id);
+        return `
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-[180px] rounded bg-light-surface-container-low border border-light-outline-variant p-2 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Semestre ${sem.roman}</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${sem.credits} créditos</span>
+              </div>
+              <button
+                data-component-id="button-with-icon"
+                data-component-type="button"
+                data-component-variant="with-icon"
+                type="button"
+                class="w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change"
+              >
+                <span class="material-symbols-outlined text-xs" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-sm">Aprobar semestre</span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-3">
+              ${semCourses.map(c => createCourseCard(c, true)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      mobileAcc.innerHTML = SEMESTERS.map((sem, idx) => {
+        const semCourses = COURSES.filter(c => c.sem === sem.id);
+        const openAttr = idx === 0 ? 'open' : '';
+        return `
+          <details ${openAttr} class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+            <summary class="flex items-center justify-between gap-3 px-4 py-3 bg-light-surface-container-low cursor-pointer list-none">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Semestre ${sem.roman}</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">${sem.credits} créditos</span>
+            </summary>
+            <div class="p-3 flex flex-col gap-3">
+              ${semCourses.map(c => createCourseCard(c, false)).join('')}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function drawPrerequisiteArrows() {
+      const stage = document.getElementById('grid-stage');
+      const svg = document.getElementById('prereq-layer');
+      if (!stage || !svg || stage.offsetParent === null) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+
+      const defs = [];
+      const paths = [];
+      const usedColors = new Set();
+
+      PREREQS.forEach(([fromCode, toCode, color], idx) => {
+        const fromEl = stage.querySelector(`[data-course-code="${fromCode}"]`);
+        const toEl = stage.querySelector(`[data-course-code="${toCode}"]`);
+        if (!fromEl || !toEl) return;
+
+        const fRect = fromEl.getBoundingClientRect();
+        const tRect = toEl.getBoundingClientRect();
+
+        const x1 = fRect.right - stageRect.left;
+        const y1 = fRect.top + fRect.height / 2 - stageRect.top;
+        const x2 = tRect.left - stageRect.left;
+        const y2 = tRect.top + tRect.height / 2 - stageRect.top;
+
+        const markerId = `arrow-${color.replace('#', '')}`;
+        if (!usedColors.has(color)) {
+          usedColors.add(color);
+          defs.push(`
+            <marker id="${markerId}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="${color}" />
+            </marker>
+          `);
+        }
+
+        const offset = ((idx % 3) - 1) * 4;
+        const midX = x1 + (x2 - x1) * 0.5 + offset;
+        const d = Math.abs(y1 - y2) < 2
+          ? `M ${x1} ${y1} L ${x2 - 2} ${y2}`
+          : `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2 - 2} ${y2}`;
+
+        paths.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.75" stroke-opacity="0.72" marker-end="url(#${markerId})" />`);
+      });
+
+      svg.innerHTML = `<defs>${defs.join('')}</defs>${paths.join('')}`;
+    }
+
+    function setupFilters() {
+      const searchInput = document.getElementById('search-course');
+      const chips = document.querySelectorAll('#filter-chips button');
+      const clearBtn = document.getElementById('btn-clear-filters');
+      let activeFilter = 'todos';
+
+      function applyFilters() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        document.querySelectorAll('[data-course-code]').forEach(card => {
+          const code = card.dataset.courseCode.toLowerCase();
+          const name = (card.querySelector('[data-course-title]')?.textContent || '').toLowerCase();
+          const type = card.dataset.courseType;
+          const isElective = card.dataset.courseElective === 'true';
+
+          const matchesSearch = !q || code.includes(q) || name.includes(q);
+          const matchesFilter =
+            activeFilter === 'todos' ||
+            (activeFilter === 'electivo' && isElective) ||
+            type === activeFilter;
+
+          card.classList.toggle('opacity-25', !(matchesSearch && matchesFilter));
+        });
+      }
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.dataset.filter;
+          chips.forEach(c => {
+            const isSel = c === chip;
+            c.setAttribute('aria-pressed', String(isSel));
+            c.classList.toggle('bg-light-primary', isSel);
+            c.classList.toggle('text-light-on-primary', isSel);
+            c.classList.toggle('bg-light-surface-container-lowest', !isSel);
+            c.classList.toggle('text-light-on-surface-variant', !isSel);
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        chips[0].click();
+      });
+    }
+
+    renderGrid();
+    setupFilters();
+    requestAnimationFrame(drawPrerequisiteArrows);
+    window.addEventListener('resize', () => requestAnimationFrame(drawPrerequisiteArrows));
+  </script>
+
+
+</body></html>

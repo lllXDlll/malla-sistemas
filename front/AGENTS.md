@@ -1,0 +1,66 @@
+# AGENTS.md: front (malla-front-e07)
+
+Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exactas en `docs/02-DOMINIO-MALLA.md`.
+
+## Qué es este Worker
+
+- `src/index.js`: reenvía `/api/*` al back con `env.API.fetch(request)` y deja el resto a `env.ASSETS`. **No se modifica salvo para corregir un error.** No lleva reglas de negocio.
+- `public/`: HTML y CSS exportados de Google Stitch, más la aplicación del navegador en `public/js/`.
+- Se despliega por MCP con el procedimiento F de `docs/01-ARQUITECTURA.md` sección 6, siempre después del back.
+
+## Capas de `public/js/`
+
+| Capa | Carpeta | Puede importar | NUNCA importa |
+| --- | --- | --- | --- |
+| Dominio | `dominio/` | nada | DOM, `fetch`, `localStorage`, `window` |
+| Aplicación | `aplicacion/` | `dominio/`; recibe repositorios por parámetro | DOM, `fetch` directo |
+| Infraestructura | `infraestructura/` | `dominio/` | `ui/` |
+| UI | `ui/` | `aplicacion/`, `dominio/` (solo tipos y constantes) | `fetch` directo, `localStorage` directo |
+| Raíz | `main.js` | todo | n/a |
+
+- Las funciones de `dominio/` son puras: reciben datos, devuelven datos, no lanzan errores por reglas de negocio (devuelven `motivos`).
+- `infraestructura/progreso-local.js` y `infraestructura/progreso-remoto.js` exponen la misma interfaz: `listar()`, `guardar(codigo, estado)`, `quitar(codigo)`. `main.js` elige cuál usar según `GET /api/me`.
+- Todo `fetch` usa rutas relativas (`/api/cursos`), nunca la URL del back.
+
+## Interacción con la malla
+
+- Clic en una tarjeta: la selecciona, resalta su cadena (antes y después) y abre el detalle. Cerrar el detalle quita la selección.
+- El estado se cambia con un selector propio dentro de la tarjeta. Usar el selector no selecciona la tarjeta ni abre el detalle.
+- Un curso bloqueado (prerrequisitos o mínimo de créditos sin cumplir) tiene el selector deshabilitado y muestra sus motivos (regla R13).
+- Si sacar un curso de `aprobado` deja a otros sin sus requisitos, se avisa y esos cursos pasan a pendiente (regla R14).
+- El verde de "Se habilita" aparece al aprobar un curso y dura hasta hacer clic en otro curso o en "Limpiar".
+- El rojo de "Bloqueado por X" se ve mientras X esté desaprobado y desaparece cuando X se marca como aprobado.
+
+## Trabajo con el HTML de Stitch
+
+- La exportación original está en `stitch/` y no se modifica. Copia a `front/public/` lo que uses y adáptalo allí.
+- Al empezar, haz un inventario de `stitch/` (pantallas, archivos, recursos externos como Tailwind por CDN o fuentes) y pregunta al usuario qué pantalla corresponde a cada página (`index.html`, `acceso.html`, `avance.html`, `planificador.html`). Tailwind se mantiene por CDN (decidido el 2026-12-07): saca su configuración, hoy repetida en cada página, a `public/js/tailwind-config.js` y cárgala en cada página después del script del CDN.
+- Correspondencia ya decidida: `stitch/malla_curricular` → `index.html`; las variantes `malla_detalle_abierto`, `malla_aviso_al_desmarcar`, `malla_consecuencia_al_desaprobar`, `malla_estados_de_la_p_gina` y `malla_subir_avance` se integran en `index.html` como elementos ocultos (panel, diálogos, aviso y estados de carga, error y sin resultados); `acceso` → `acceso.html`; `planificador_de_matr_cula` → `planificador.html`; `mi_avance` → `avance.html`. `malla_curricular_epis_design_system.md` describe los colores, tipografías y espaciados.
+- Al adaptar el export (decidido con el usuario el 2026-12-06):
+  - Borra los datos que trae el JavaScript de Stitch (`COURSES`, `PREREQS`, `COLS`, créditos por semestre): son de ejemplo y algunos prerrequisitos son inventados. Todo sale de `GET /api/cursos`. Puedes reutilizar sus funciones de dibujo (tarjetas, líneas SVG, filtros) moviéndolas a `ui/`.
+  - El selector de estado usa los textos completos "Pendiente", "Aprobado" y "Desaprobado" (o los abreviados con `aria-label` completo).
+  - Los enlaces de navegación apuntan a `index.html`, `planificador.html` y `avance.html`; el botón "Iniciar sesión" lleva a `acceso.html`.
+  - Los créditos de cada semestre se calculan con los datos de la API.
+  - Quita el filtro, la leyenda y el color de "Extracurricular": el plan vigente no tiene cursos extracurriculares.
+  - "Camino abierto" usa el ícono de candado abierto. La búsqueda ignora mayúsculas y tildes, y los filtros ocultan (no atenúan) los cursos que no coinciden. Cambia `min-h-[1024px]` por `min-h-screen`.
+- Conserva la estructura y clases que exporta Stitch. Agrega atributos `data-*` para enganchar el JavaScript (por ejemplo `data-curso="IS-281"`).
+- Reemplaza los datos de ejemplo de Stitch por plantillas vacías que llena `ui/`.
+- Cada pantalla debe tener estados de carga, vacío y error.
+- Usa `<label>` en todo control y textos de estado legibles por lector de pantalla.
+
+## Colores de estado
+
+| Situación | Estilo de tarjeta | Línea | Ícono y texto |
+| --- | --- | --- | --- |
+| Se habilita al aprobar | verde intenso | verde continua | candado abierto, "Se habilita" |
+| Camino abierto, falta otro requisito | verde claro | verde continua fina | candado abierto, "Camino abierto" |
+| Bloqueado por desaprobado | rojo | roja discontinua | candado cerrado, "Bloqueado por <código>" |
+| Desaprobado | borde rojo | ninguna | "Volver a llevar" |
+| No se puede marcar (requisitos sin cumplir) | gris atenuado, selector deshabilitado | ninguna | candado cerrado y sus motivos ("Falta IS-281") |
+
+Nunca uses solo el color para comunicar el estado.
+
+## Pruebas
+
+- `node --test "test/**/*.test.js"` desde `front/` (en Node 22 o superior, pasar solo la carpeta falla). Prueba `dominio/` con los casos de `docs/02-DOMINIO-MALLA.md`.
+- La UI la revisa el usuario en el navegador. Dile exactamente qué hacer y qué debe ver.

@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malla — Detalle abierto · EPIS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'type-general': '#2563EB',
+        'on-type-general': '#FFFFFF',
+        'type-general-bg': '#EFF6FF',
+        'on-type-general-bg': '#1E40AF',
+        'type-especifico': '#D97706',
+        'on-type-especifico': '#2A2A2A',
+        'type-especifico-bg': '#FFFBEB',
+        'on-type-especifico-bg': '#92400E',
+        'type-especialidad': '#7C3AED',
+        'on-type-especialidad': '#FFFFFF',
+        'type-especialidad-bg': '#F5F3FF',
+        'on-type-especialidad-bg': '#5B21B6',
+        'type-extracurricular': '#475569',
+        'on-type-extracurricular': '#FFFFFF',
+        'type-extracurricular-bg': '#F1F5F9',
+        'on-type-extracurricular-bg': '#334155',
+        'status-available': '#15803D',
+        'on-status-available': '#FFFFFF',
+        'status-available-bg': '#DCFCE7',
+        'on-status-available-bg': '#14532D',
+        'status-open-path': '#047857',
+        'on-status-open-path': '#FFFFFF',
+        'status-open-path-bg': '#ECFDF5',
+        'on-status-open-path-bg': '#065F46',
+        'status-blocked': '#B91C1C',
+        'on-status-blocked': '#FFFFFF',
+        'status-blocked-bg': '#FEF2F2',
+        'on-status-blocked-bg': '#991B1B',
+        'status-retake': '#DC2626',
+        'on-status-retake': '#FFFFFF',
+        'status-retake-bg': '#FFF5F5',
+        'on-status-retake-bg': '#991B1B',
+        'status-locked': '#64748B',
+        'on-status-locked': '#FFFFFF',
+        'status-locked-bg': '#F8FAFC',
+        'on-status-locked-bg': '#475569',
+        'arrow-math': '#DC2626',
+        'arrow-systems': '#7C3AED',
+        'arrow-infra': '#854D0E',
+        'arrow-comm': '#2563EB',
+        'arrow-thesis': '#0284C7',
+        'arrow-security': '#1E3A8A',
+        'arrow-algebra': '#15803D',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-code': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barra superior común -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 lg:px-6 py-3">
+      <div class="max-w-[1960px] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Malla Curricular</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Escuela Profesional de Ingeniería de Sistemas · Plan 2018</p>
+        </div>
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+          <a href="#malla" aria-current="page" class="px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg"><span data-design-text-token="label-lg">Malla</span></a>
+          <a href="#planificador" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg"><span data-design-text-token="label-lg">Planificador</span></a>
+          <a href="#avance" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg"><span data-design-text-token="label-lg">Mi avance</span></a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 12</span>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Iniciar sesión</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal + Panel lateral de detalle -->
+    <div class="flex-1 flex relative">
+      <main class="flex-1 p-4 lg:p-6 overflow-x-auto">
+        <div class="min-w-[1000px] bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4">
+          <div class="grid grid-cols-4 gap-5 mb-2">
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 100</span>
+            </div>
+            <div class="col-span-2 text-center py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Serie 200</span>
+            </div>
+          </div>
+
+          <div id="detail-grid" class="grid grid-cols-4 gap-5 items-start"></div>
+        </div>
+      </main>
+
+      <!-- Panel lateral de detalle -->
+      <aside id="detail-drawer" aria-label="Detalle del curso" class="w-full max-w-sm bg-light-surface-container-lowest border-l border-light-outline-variant p-5 flex flex-col gap-5 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2">
+              <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-sm bg-type-especifico-bg text-on-type-especifico-bg font-label text-label-sm">Específico</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">3 créditos</span>
+            </div>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">
+              IS-281 · Estructura de datos fundamentales y algoritmos
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+              HT 2 · HP 0 · HL 3
+            </p>
+          </div>
+          <button id="btn-close-drawer-icon" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cerrar" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Prerrequisitos</span>
+          <div class="flex flex-wrap gap-2">
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-code">
+              <span data-design-text-token="mono-code">IS-182</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Desbloquea</span>
+          <div class="flex flex-wrap gap-2">
+            <span data-component-id="chip-input-open-path" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-open-path-bg text-on-status-open-path-bg border border-status-open-path font-mono text-mono-code">
+              <span data-design-text-token="mono-code">IS-282</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+            Mínimo de créditos: no tiene
+          </p>
+        </div>
+
+        <div class="mt-auto pt-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+          <button id="btn-sim-fail" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-md">Simular desaprobado</span>
+          </button>
+          <button id="btn-close-drawer" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Cerrar</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const COLS = [
+      { roman: 'I', cr: 22, courses: [
+        { code: 'LE-181', name: 'Comunicación oral y escrita', cr: 3, type: 'general', dim: true },
+        { code: 'MA-181', name: 'Matemática básica', cr: 5, type: 'general', dim: true },
+        { code: 'IS-181', name: 'Fundamentos de sistemas de información', cr: 3, type: 'especifico', dim: true },
+      ]},
+      { roman: 'II', cr: 20, courses: [
+        { code: 'LE-182', name: 'Comprensión y producción de textos', cr: 4, type: 'general', dim: true },
+        { code: 'IS-182', name: 'Algoritmos y solución de problemas', cr: 4, type: 'especifico', highlight: 'related' },
+      ]},
+      { roman: 'III', cr: 20, courses: [
+        { code: 'MA-281', name: 'Cálculo I', cr: 4, type: 'especifico', dim: true },
+        { code: 'IS-281', name: 'Estructura de datos fundamentales y algoritmos', cr: 3, type: 'especifico', highlight: 'selected', status: 'Se habilita' },
+        { code: 'IS-283', name: 'Teoría general de sistemas', cr: 3, type: 'especifico', dim: true },
+      ]},
+      { roman: 'IV', cr: 22, courses: [
+        { code: 'MA-282', name: 'Cálculo II', cr: 4, type: 'especifico', dim: true },
+        { code: 'IS-282', name: 'Programación orientada a objetos', cr: 4, type: 'especifico', highlight: 'related', status: 'Camino abierto' },
+      ]},
+    ];
+
+    const TYPE_MAP = {
+      general: { label: 'General', stripe: 'border-l-type-general', badge: 'bg-type-general-bg text-on-type-general-bg' },
+      especifico: { label: 'Específico', stripe: 'border-l-type-especifico', badge: 'bg-type-especifico-bg text-on-type-especifico-bg' },
+    };
+
+    const grid = document.getElementById('detail-grid');
+    grid.innerHTML = COLS.map(col => `
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-[180px] rounded bg-light-surface-container-low border border-light-outline-variant p-2 flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Semestre ${col.roman}</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${col.cr} cr</span>
+        </div>
+        ${col.courses.map(c => {
+          const t = TYPE_MAP[c.type];
+          const ring = c.highlight === 'selected'
+            ? 'ring-2 ring-light-primary bg-status-available-bg border-status-available'
+            : c.highlight === 'related'
+              ? 'ring-2 ring-light-secondary bg-light-surface-container-lowest border-light-primary'
+              : 'bg-light-surface-container-low border-light-outline-variant';
+          const compId = c.highlight === 'selected' ? 'card-course-selected' : c.highlight === 'related' ? 'card-course-related' : 'card-course-dimmed';
+          return `
+            <article data-component-id="${compId}" data-component-type="card" data-component-variant="action" data-course-code="${c.code}" class="w-[180px] rounded border border-l-4 ${t.stripe} ${ring} p-2.5 flex flex-col gap-2 cursor-pointer transition-opacity duration-state-change">
+              <header class="flex items-center justify-between">
+                <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">${c.code}</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${c.cr} cr</span>
+              </header>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface line-clamp-2">${c.name}</p>
+              <span data-design-text-token="label-sm" class="self-start px-1.5 py-0.5 rounded-sm ${t.badge} font-label text-label-sm">${t.label}</span>
+              ${c.status ? `<div class="flex items-center gap-1 text-on-status-available-bg"><span class="material-symbols-outlined text-sm" aria-hidden="true">lock_open</span><span data-design-text-token="label-sm" class="font-label text-label-sm">${c.status}</span></div>` : ''}
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+
+    const drawer = document.getElementById('detail-drawer');
+    function closeDrawer() {
+      drawer.classList.add('hidden');
+      document.querySelectorAll('[data-course-code]').forEach(el => el.classList.remove('opacity-35'));
+    }
+    function openDrawer() {
+      drawer.classList.remove('hidden');
+    }
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('btn-close-drawer-icon').addEventListener('click', closeDrawer);
+    document.querySelector('[data-course-code="IS-281"]').addEventListener('click', openDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  </script>
+
+
+</body></html>
