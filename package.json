@@ -1,0 +1,10 @@
+{
+  "name": "malla-sistemas",
+  "private": true,
+  "type": "module",
+  "workspaces": ["back", "front"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "npm test -w back && npm test -w front"
+  }
+}

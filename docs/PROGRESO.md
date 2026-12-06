@@ -38,10 +38,10 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | Dato | Valor |
 | --- | --- |
 | Sufijo del equipo | e07 |
-| Cuenta de Cloudflare (sin correo completo) | |
-| UUID de D1 `malla-sistemas-e07` | |
+| Cuenta de Cloudflare (sin correo completo) | Única cuenta de la sesión MCP (ID 82ea…49bd) |
+| UUID de D1 `malla-sistemas-e07` | d80ed767-1be9-4511-9f2c-ff34dd424cfe |
 | URL pública del front | |
-| Versión de Node | |
+| Versión de Node | v24.18.0 |
 | `compatibility_date` usada | |
 | Iteraciones PBKDF2 y tiempo medido | |
 | Clave de sitio de Turnstile (pública) | |
@@ -58,3 +58,11 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tareas 1.1 y 1.2 · HU16, HU15
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** MCP `cloudflare`: `whoami`, `execute` (GET /accounts, GET /accounts/{id}/d1/database), `execute` (POST /accounts/{id}/d1/database con nombre malla-sistemas-e07)
+- **Resultado:** 1 cuenta, 0 bases D1 antes; base creada el 2026-12-06T22:23Z con UUID d80ed767-1be9-4511-9f2c-ff34dd424cfe
+- **¿Coincide con lo esperado?:** sí (pendiente: el usuario compara el UUID con el panel)
+- **Notas:** repositorio público https://github.com/lllXDlll/malla-sistemas creado antes del sprint.
