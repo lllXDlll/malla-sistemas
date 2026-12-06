@@ -1,13 +1,17 @@
-// Raíz de composición del back (mínima: tarea 1.3).
-function noEncontrado() {
-  return new Response(
-    JSON.stringify({ error: { codigo: 'no_encontrado', mensaje: 'Recurso no encontrado.' } }),
-    { status: 404, headers: { 'Content-Type': 'application/json; charset=utf-8' } },
-  );
-}
+// Raíz de composición del back (docs/01-ARQUITECTURA.md sección 3).
+// Sprint 1: solo existe el módulo catalogo; cuentas y progreso llegan en el Sprint 3.
+import { crearModuloCatalogo } from './modules/catalogo/index.js';
+import { crearRouter } from './shared/http/router.js';
+import { errorJson } from './shared/http/respuestas.js';
 
 export default {
-  async fetch() {
-    return noEncontrado();
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith('/api/')) {
+      return errorJson(404, 'no_encontrado', 'Recurso no encontrado.');
+    }
+    const catalogo = crearModuloCatalogo({ env });
+    const enrutar = crearRouter([...catalogo.rutas]);
+    return enrutar(request);
   },
 };
