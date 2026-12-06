@@ -40,7 +40,7 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
   - Borra los datos que trae el JavaScript de Stitch (`COURSES`, `PREREQS`, `COLS`, créditos por semestre): son de ejemplo y algunos prerrequisitos son inventados. Todo sale de `GET /api/cursos`. Puedes reutilizar sus funciones de dibujo (tarjetas, líneas SVG, filtros) moviéndolas a `ui/`.
   - El selector de estado usa los textos completos "Pendiente", "Aprobado" y "Desaprobado" (o los abreviados con `aria-label` completo).
   - Los enlaces de navegación apuntan a `index.html`, `planificador.html` y `avance.html`; el botón "Iniciar sesión" lleva a `acceso.html`.
-  - Los créditos de cada semestre se calculan con los datos de la API.
+  - Los créditos de cada semestre se calculan con los datos de la API: cursos no electivos más un solo electivo (P16).
   - Quita el filtro, la leyenda y el color de "Extracurricular": el plan vigente no tiene cursos extracurriculares.
   - "Camino abierto" usa el ícono de candado abierto. La búsqueda ignora mayúsculas y tildes, y los filtros ocultan (no atenúan) los cursos que no coinciden. Cambia `min-h-[1024px]` por `min-h-screen`.
 - Conserva la estructura y clases que exporta Stitch. Agrega atributos `data-*` para enganchar el JavaScript (por ejemplo `data-curso="IS-281"`).

@@ -4,7 +4,7 @@ El agente actualiza este archivo al terminar cada tarea o historia. El usuario l
 
 Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la causa) · `hecha`.
 
-## Sprint actual: 1
+## Sprint actual: 2 (Sprint 1 terminado el 2026-12-06)
 
 ## Historias
 
@@ -13,8 +13,8 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU15 | Cargar el plan en D1 local y remoto | 1 | hecha | 2026-12-06 | Procedimiento M dos veces: 62/33/3, 2.ª ejecución 0 escrituras; FK rechaza XX-999 |
 | HU13 | Consultar el catálogo por API | 1 | hecha | 2026-12-06 | curl: /api/cursos 62 cursos ordenados, booleanos; IS-281 desbloquea IS-282, IS-286, IS-381; /api/requisitos 3 filas; una consulta SQL (prueba con repositorio falso y D1 falso) |
 | HU14 | Recibir errores claros de la API | 1 | hecha | 2026-12-06 | curl: XX-999 404 no_encontrado; POST /api/cursos 405 Allow: GET; /api/inexistente 404 JSON; 500 genérico con prueba automática |
-| HU01 | Ver la malla por semestre | 1 | en curso | 2026-12-06 | Chrome sin interfaz: 10 columnas, 62 tarjetas, electivos punteados, móvil con 10 bloques plegables, error con Reintentar. Falta la confirmación del usuario |
-| HU02 | Ver el detalle de un curso | 1 | en curso | 2026-12-06 | Chrome sin interfaz: IS-281 (3 cr, HT 2, HP 0, HL 2, IS-182, desbloquea IS-282, IS-286, IS-381), IS-487 Mínimo 85, Esc y Cerrar devuelven el foco. Falta la confirmación del usuario |
+| HU01 | Ver la malla por semestre | 1 | hecha | 2026-12-06 | Chrome sin interfaz: 10 columnas, 62 tarjetas, electivos punteados, móvil con 10 bloques plegables, error con Reintentar; créditos por semestre con un solo electivo; el usuario confirmó la pantalla |
+| HU02 | Ver el detalle de un curso | 1 | hecha | 2026-12-06 | Chrome sin interfaz: IS-281 (3 cr, HT 2, HP 0, HL 2, IS-182, desbloquea IS-282, IS-286, IS-381), IS-487 Mínimo 85, Esc y Cerrar devuelven el foco; el usuario confirmó la pantalla |
 | HU16 | Verificar el plan por MCP | 1 | hecha | 2026-12-06 | d1_studio: tabla por tipo igual a docs/03 sección 7; IS-582←IS-581 igual en D1, API y panel de la página |
 | HU05 | Registrar cursos aprobados y desaprobados | 2 | pendiente | | |
 | HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Cierre del Sprint 1 · HU01, HU02
+
+- **Archivos:** front/public/js/ui/malla.js, front/test/malla.test.js, docs/07-PENDIENTES.md, front/AGENTS.md
+- **Comando:** npm test (back 41/41, front 14/14); MCP `execute` procedimiento F (solo se subió malla.js; el resto ya estaba); Chrome sin interfaz
+- **Resultado:** a pedido del usuario, los créditos de cada semestre cuentan un solo electivo: 22, 20, 21, 22, 22, 19, 21, 22, 21, 21. El usuario revisó la página y confirmó que se ve bien. Demo: /api/cursos devuelve 62 cursos, la malla muestra 10 columnas y el conteo por tipo del MCP coincide con la tabla esperada.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** Sprint 1 terminado. Siguiente: Sprint 2.
 
 ### 2026-12-06 · Tarea 1.9 · HU16
 

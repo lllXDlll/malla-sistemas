@@ -15,6 +15,8 @@ export function tipoDe(curso) {
   return TIPOS[curso.tipo] ?? TIPO_DESCONOCIDO;
 }
 
+// Créditos de un semestre: los cursos no electivos más un solo electivo (el de más créditos),
+// porque solo se puede llevar un electivo por semestre (P16 en docs/07-PENDIENTES.md).
 export function agruparPorSemestre(cursos) {
   const grupos = ROMANOS.map((romano, i) => ({
     semestre: i + 1,
@@ -23,12 +25,18 @@ export function agruparPorSemestre(cursos) {
     creditos: 0,
     cursos: [],
   }));
+  const electivoMayor = new Map();
   for (const curso of cursos) {
     const grupo = grupos[curso.semestre - 1];
     if (!grupo) continue;
     grupo.cursos.push(curso);
-    grupo.creditos += curso.creditos;
+    if (curso.electivo) {
+      electivoMayor.set(grupo, Math.max(electivoMayor.get(grupo) ?? 0, curso.creditos));
+    } else {
+      grupo.creditos += curso.creditos;
+    }
   }
+  for (const [grupo, creditos] of electivoMayor) grupo.creditos += creditos;
   return grupos;
 }
 

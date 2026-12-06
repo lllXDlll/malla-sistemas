@@ -22,6 +22,15 @@ test('reparte los cursos por semestre, conserva el orden y suma los créditos', 
   assert.deepEqual(grupos[9].cursos.map((c) => c.codigo), ['IS-888']);
 });
 
+test('los créditos del semestre cuentan un solo electivo (P16: uno por semestre)', () => {
+  const electivo = (codigo, creditos) => ({ ...curso(codigo, 8, creditos), electivo: true });
+  const grupos = agruparPorSemestre([curso('IS-488', 8, 4), curso('IS-480', 8, 3), electivo('IS-882', 3), electivo('IS-884', 3)]);
+  assert.equal(grupos[7].creditos, 10);
+  assert.equal(grupos[7].cursos.length, 4);
+  const conDistintos = agruparPorSemestre([curso('IS-488', 8, 4), electivo('XX-801', 2), electivo('XX-802', 3)]);
+  assert.equal(conDistintos[7].creditos, 7, 'toma el electivo de más créditos');
+});
+
 test('ignora cursos con semestre fuera de 1 a 10', () => {
   const grupos = agruparPorSemestre([curso('XX-001', 0, 3), curso('XX-002', 11, 3)]);
   assert.equal(grupos.reduce((a, g) => a + g.cursos.length, 0), 0);

@@ -76,3 +76,4 @@ Cuando el usuario resuelva uno, marca la casilla, anota la respuesta y actualiza
 | Datos de la malla (2026-12-06) | Fuente: malla oficial del Plan 2018 Reajustado, actualizada al 10 de agosto de 2026. 62 cursos, 33 prerrequisitos y sin cursos extracurriculares. | `docs/03-DATOS.md`, `docs/MALLA_REQUISITOS_Y_CONEXIONES.md` |
 | Inglés (2026-12-07) | Cuenta para el avance hacia el grado, pero lo marca el usuario con una casilla; no suma a los mínimos de créditos. | R1, R12, HU07 |
 | Electivos (2026-12-07) | Uno solo por semestre, controlado en el planificador. | R11, D34, HU11 |
+| Créditos por semestre en la malla (2026-12-06) | El encabezado de cada semestre suma los cursos no electivos y un solo electivo (el de más créditos), porque solo se lleva uno por semestre: 22, 20, 21, 22, 22, 19, 21, 22, 21, 21. | `front/public/js/ui/malla.js`, HU01 |
