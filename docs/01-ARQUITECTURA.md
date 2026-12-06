@@ -172,7 +172,7 @@ Comportamiento completo, sin nada más:
 | UI | `public/js/ui/` | DOM, eventos, líneas SVG | aplicación | `fetch` o `localStorage` directo |
 | Raíz | `public/js/main.js` | Consulta la sesión y elige el adaptador de progreso | todo | |
 
-Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando.
+Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando. El invitado guarda su avance en `localStorage` bajo la clave `malla-sistemas:progreso-invitado`, como JSON `{ codigo: estado }`; si el navegador no permite usarlo, el avance vive solo en memoria.
 
 ## 5. Configuración
 
