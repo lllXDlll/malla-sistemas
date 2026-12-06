@@ -152,5 +152,28 @@
       </div>
     </div>
   </aside>
+
+  <!-- Aviso al desmarcar (HU06), adaptado de stitch/malla_aviso_al_desmarcar. Esc equivale a "Cancelar". -->
+  <dialog id="aviso-desmarcar" aria-labelledby="aviso-desmarcar-titulo" aria-describedby="aviso-desmarcar-texto" class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 backdrop:bg-light-inverse-surface/40">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-type-especifico-bg text-on-type-especifico-bg flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">warning</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <h2 id="aviso-desmarcar-titulo" class="font-headline text-headline-sm text-light-on-surface"></h2>
+          <p id="aviso-desmarcar-texto" class="font-body text-body-md text-light-on-surface-variant"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="aviso-desmarcar-cancelar" type="button" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          Cancelar
+        </button>
+        <button id="aviso-desmarcar-continuar" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          Continuar
+        </button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

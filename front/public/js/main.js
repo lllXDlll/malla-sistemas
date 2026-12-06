@@ -4,13 +4,14 @@ import { crearCatalogoApi } from './infraestructura/catalogo-api.js';
 import { crearProgresoLocal } from './infraestructura/progreso-local.js';
 import { crearMarcadorEstado } from './aplicacion/marcar-estado.js';
 import { antecesores, dependientes } from './dominio/caminos.js';
-import { crearVistaMalla } from './ui/malla.js';
+import { crearAvisoDesmarcar, crearVistaMalla } from './ui/malla.js';
 import { crearPanelDetalle } from './ui/detalle.js';
 import { crearLineas } from './ui/lineas-svg.js';
 
 const catalogo = crearCatalogoApi(crearApiCliente());
 const marcador = crearMarcadorEstado({ progreso: crearProgresoLocal() });
 const lineas = crearLineas();
+const aviso = crearAvisoDesmarcar();
 let cursos = [];
 
 function mostrarModelo(modelo) {
@@ -18,9 +19,18 @@ function mostrarModelo(modelo) {
   lineas.redibujar(); // Los motivos cambian la altura de las tarjetas.
 }
 
-async function cambiarEstado(codigo, estado) {
+// HU05 y HU06: si el cambio desmarca otros cursos, se avisa antes; "Cancelar" deja todo como estaba.
+async function cambiarEstado(codigo, estado, boton) {
   const resultado = marcador.previsualizar(codigo, estado);
+  if (resultado.permitido && resultado.desmarcados.length > 0) {
+    const continuar = await aviso.preguntar(codigo, resultado.desmarcados);
+    if (!continuar) {
+      boton?.focus();
+      return;
+    }
+  }
   mostrarModelo(await marcador.confirmar(resultado));
+  boton?.focus();
 }
 
 async function aprobarSemestre(semestre) {

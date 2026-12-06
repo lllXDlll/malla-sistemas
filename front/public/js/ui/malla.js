@@ -339,3 +339,47 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
     },
   };
 }
+
+// HU06: aviso antes de desmarcar cursos. preguntar() resuelve true con "Continuar" y false con
+// "Cancelar" o Esc. Esc no llega al panel de detalle, que también se cierra con Esc.
+export function crearAvisoDesmarcar({ documento = document } = {}) {
+  const dialogo = documento.getElementById('aviso-desmarcar');
+  const titulo = documento.getElementById('aviso-desmarcar-titulo');
+  const texto = documento.getElementById('aviso-desmarcar-texto');
+  const cancelar = documento.getElementById('aviso-desmarcar-cancelar');
+  const continuar = documento.getElementById('aviso-desmarcar-continuar');
+  let responder = null;
+
+  function terminar(respuesta) {
+    if (!responder) return;
+    const r = responder;
+    responder = null;
+    if (dialogo.open) dialogo.close();
+    r(respuesta);
+  }
+
+  cancelar.addEventListener('click', () => terminar(false));
+  continuar.addEventListener('click', () => terminar(true));
+  dialogo.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape') return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    terminar(false);
+  });
+  dialogo.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    terminar(false);
+  });
+
+  return {
+    preguntar(codigo, desmarcados) {
+      titulo.textContent = `Cambiar estado de ${codigo}`;
+      texto.textContent = textoAvisoDesmarcar(desmarcados);
+      return new Promise((resolver) => {
+        responder = resolver;
+        dialogo.showModal();
+        cancelar.focus();
+      });
+    },
+  };
+}
