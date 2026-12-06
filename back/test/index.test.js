@@ -37,3 +37,9 @@ test('las rutas de cuentas están conectadas: /api/me sin cookie da 401 sin toca
   assert.equal(respuesta.status, 401);
   assert.equal((await respuesta.json()).error.codigo, 'no_autenticado');
 });
+
+test('las rutas de progreso están conectadas: GET /api/progreso sin cookie da 401 sin tocar D1', async () => {
+  const respuesta = await pedir('/api/progreso');
+  assert.equal(respuesta.status, 401);
+  assert.equal((await respuesta.json()).error.codigo, 'no_autenticado');
+});
