@@ -15,7 +15,7 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU14 | Recibir errores claros de la API | 1 | hecha | 2026-12-06 | curl: XX-999 404 no_encontrado; POST /api/cursos 405 Allow: GET; /api/inexistente 404 JSON; 500 genérico con prueba automática |
 | HU01 | Ver la malla por semestre | 1 | en curso | 2026-12-06 | Chrome sin interfaz: 10 columnas, 62 tarjetas, electivos punteados, móvil con 10 bloques plegables, error con Reintentar. Falta la confirmación del usuario |
 | HU02 | Ver el detalle de un curso | 1 | en curso | 2026-12-06 | Chrome sin interfaz: IS-281 (3 cr, HT 2, HP 0, HL 2, IS-182, desbloquea IS-282, IS-286, IS-381), IS-487 Mínimo 85, Esc y Cerrar devuelven el foco. Falta la confirmación del usuario |
-| HU16 | Verificar el plan por MCP | 1 | pendiente | | |
+| HU16 | Verificar el plan por MCP | 1 | hecha | 2026-12-06 | d1_studio: tabla por tipo igual a docs/03 sección 7; IS-582←IS-581 igual en D1, API y panel de la página |
 | HU05 | Registrar cursos aprobados y desaprobados | 2 | pendiente | | |
 | HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | pendiente | | |
 | HU03 | Resaltar la cadena de prerrequisitos | 2 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tarea 1.9 · HU16
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** MCP `cloudflare` `d1_studio` (conteo por tipo y electivo, prerrequisitos de IS-582, conteo por semestre); `curl` a /api/cursos y /api/cursos/IS-582; detalle de IS-582 en Chrome sin interfaz
+- **Resultado:** D1 y API: especialidad/0 26-96, especialidad/1 6-18, especifico/0 20-71, general/0 10-35. Por semestre (cursos-créditos): 6-22, 6-20, 6-21, 6-22, 6-22, 5-19, 6-21, 7-25, 7-24, 7-24, igual en D1, API y encabezados de la pantalla. IS-582 requiere IS-581 en D1, en la API y en el panel de la página.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** Definición de terminado revisada: npm test pasa (41 + 13), env.DB solo en back/src/modules/catalogo/infrastructure, ningún módulo importa carpetas internas de otro, front/src/index.js solo reenvía, el subdominio del back figura desactivado, migración y seed probados dos veces, sin secretos ni correos en el repositorio. Pendiente: confirmación del usuario de la pantalla en escritorio y móvil (HU01, HU02).
 
 ### 2026-12-06 · Tarea 1.8 · HU01, HU02
 
