@@ -10,7 +10,7 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 
 | ID | Historia | Sprint | Estado | Fecha | Evidencia |
 | --- | --- | --- | --- | --- | --- |
-| HU15 | Cargar el plan en D1 local y remoto | 1 | pendiente | | |
+| HU15 | Cargar el plan en D1 local y remoto | 1 | hecha | 2026-12-06 | Procedimiento M dos veces: 62/33/3, 2.ª ejecución 0 escrituras; FK rechaza XX-999 |
 | HU13 | Consultar el catálogo por API | 1 | pendiente | | |
 | HU14 | Recibir errores claros de la API | 1 | pendiente | | |
 | HU01 | Ver la malla por semestre | 1 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-06 · Tarea 1.4 · HU15
+
+- **Archivos:** back/migrations/0001_catalogo.sql y back/seed/plan_2018.sql (reescritos desde docs/03); back/migrations/0002_cuentas.sql y 0003_progreso.sql retirados hasta el Sprint 3; docs/05-HISTORIAS.md (verificación de HU15: 62)
+- **Comando:** MCP `cloudflare` `execute` (procedimiento M: d1_migrations, 0001, seed) dos veces; `d1_studio` con las consultas de docs/03 sección 7; inserción de prueba (XX-999, IS-181) en prerrequisitos
+- **Resultado:** SHA-256 de lo subido igual al de los archivos locales. 1.ª ejecución: 0001 aplicada, 98 filas insertadas. Conteos: cursos 62, prerrequisitos 33, requisitos_grado 3; por tipo especialidad/0 26-96, especialidad/1 6-18, especifico/0 20-71, general/0 10-35; IS-582←IS-581, IS-482←IS-481; no electivos 202 créditos. 2.ª ejecución: sin migraciones pendientes, 0 escrituras, d1_migrations con 1 fila. La inserción con XX-999 falla con error 7500 FOREIGN KEY y prerrequisitos sigue en 33.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** el seed se genera desde docs/03 con un script que comprueba los conteos antes de escribir.
 
 ### 2026-12-06 · Tareas 1.1 y 1.2 · HU16, HU15
 

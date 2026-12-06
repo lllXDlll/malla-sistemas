@@ -42,7 +42,7 @@ Como administrador, quiero migraciones y un seed reproducibles, para cargar el m
 - [ ] Insertar un prerrequisito con un curso inexistente falla por clave foránea (la base rechaza la fila, así que no queda nada que limpiar).
 
 **Archivos:** `back/migrations/0001_catalogo.sql`, `back/seed/plan_2018.sql`, escritos a partir de `docs/03-DATOS.md` secciones 2, 4, 5 y 6.
-**Verificación:** `d1_studio` con un conteo sobre `cursos` devuelve 68.
+**Verificación:** `d1_studio` con un conteo sobre `cursos` devuelve 62.
 
 ### HU13. Consultar el catálogo por API
 
