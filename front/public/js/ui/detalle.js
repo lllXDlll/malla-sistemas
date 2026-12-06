@@ -1,5 +1,5 @@
 // Panel de detalle de un curso (HU02). Se abre al hacer clic en una tarjeta y se cierra con Esc o Cerrar;
-// al cerrar, el foco vuelve a la tarjeta que lo abrió.
+// al cerrar, el foco vuelve a la tarjeta que lo abrió y se avisa con alCerrar (HU03 quita la selección).
 import { escaparHtml, textoMinimoCreditos, tipoDe } from './malla.js';
 
 function chips(codigos, vacio, clases) {
@@ -46,7 +46,7 @@ function contenidoCurso({ curso, desbloquea }) {
     </div>`;
 }
 
-export function crearPanelDetalle({ documento = document, catalogo }) {
+export function crearPanelDetalle({ documento = document, catalogo, alCerrar = () => {} }) {
   const panel = documento.getElementById('panel-detalle');
   const fondo = documento.getElementById('panel-fondo');
   const cuerpo = documento.getElementById('panel-detalle-cuerpo');
@@ -59,6 +59,7 @@ export function crearPanelDetalle({ documento = document, catalogo }) {
     panel.hidden = true;
     fondo.hidden = true;
     peticion += 1;
+    alCerrar();
     if (origen?.isConnected) origen.focus();
     origen = null;
   }
