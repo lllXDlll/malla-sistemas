@@ -1,4 +1,5 @@
-// Cadenas de prerrequisitos (docs/02-DOMINIO-MALLA.md, reglas R8 y R16). Funciones puras.
+// Cadenas de prerrequisitos y consecuencias de un cambio (docs/02-DOMINIO-MALLA.md, reglas R8, R9, R10 y R16). Funciones puras.
+import { evaluarMalla } from './elegibilidad.js';
 
 // Orden de toda lista de cursos del dominio: semestre ascendente y luego código.
 export function ordenarCodigos(cursos, codigos) {
@@ -34,4 +35,38 @@ export function dependientes(cursos, codigo) {
 export function antecesores(cursos, codigo) {
   const padres = new Map(cursos.map((curso) => [curso.codigo, curso.prerrequisitos]));
   return ordenarCodigos(cursos, recorrer(codigo, padres));
+}
+
+// Aristas (prerrequisito → curso) con los dos extremos en `conjunto`, ordenadas por el curso de
+// llegada (semestre y código) y luego por el de salida.
+function aristasEntre(cursos, conjunto) {
+  const orden = new Map(ordenarCodigos(cursos, cursos.map((curso) => curso.codigo)).map((codigo, i) => [codigo, i]));
+  return cursos
+    .filter((curso) => conjunto.has(curso.codigo))
+    .flatMap((curso) => curso.prerrequisitos.filter((requisito) => conjunto.has(requisito)).map((requisito) => ({ desde: requisito, hacia: curso.codigo })))
+    .sort((a, b) => (orden.get(a.hacia) - orden.get(b.hacia)) || (orden.get(a.desde) - orden.get(b.desde)));
+}
+
+// R9: qué se abre al aprobar `codigo`, partiendo de `estados` (no los modifica).
+export function caminosAlAprobar(cursos, estados, codigo) {
+  const antes = evaluarMalla(cursos, estados);
+  const despues = evaluarMalla(cursos, { ...estados, [codigo]: 'aprobado' });
+  const seHabilitan = ordenarCodigos(cursos, cursos
+    .map((curso) => curso.codigo)
+    .filter((c) => c !== codigo && antes[c]?.situacion === 'bloqueado' && despues[c]?.situacion === 'habilitado'));
+  const suyos = dependientes(cursos, codigo);
+  const enSeHabilitan = new Set(seHabilitan);
+  const caminoAbierto = suyos.filter((c) => estados[c] !== 'aprobado' && !enSeHabilitan.has(c));
+  const esDependiente = new Set(suyos);
+  const porCreditos = seHabilitan.filter((c) => !esDependiente.has(c));
+  const aristas = aristasEntre(cursos, new Set([codigo, ...seHabilitan, ...caminoAbierto]));
+  return { seHabilitan, caminoAbierto, porCreditos, aristas };
+}
+
+// R10: qué se bloquea al desaprobar `codigo`. Igual en simulación y en un cambio real.
+export function consecuenciasAlDesaprobar(cursos, codigo) {
+  const bloqueados = dependientes(cursos, codigo);
+  const enBloqueo = new Set(bloqueados);
+  const creditos = cursos.filter((curso) => enBloqueo.has(curso.codigo)).reduce((suma, curso) => suma + curso.creditos, 0);
+  return { bloqueados, creditos, aristas: aristasEntre(cursos, new Set([codigo, ...bloqueados])) };
 }
