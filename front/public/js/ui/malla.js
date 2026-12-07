@@ -379,6 +379,23 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
       resaltes = new Map();
       pintarTodo();
     },
+    // HU04: visibles es el Set de códigos que coinciden con la búsqueda (lo calcula main.js con dominio/busqueda.js)
+    // o null para mostrar todo. Oculta las tarjetas que no coinciden (escritorio y móvil) y los bloques móviles
+    // que quedan vacíos; las columnas de escritorio se quedan. Sin coincidencias muestra el estado sin resultados.
+    filtrar(visibles = null) {
+      for (const tarjeta of documento.querySelectorAll('#malla [data-curso]')) {
+        tarjeta.hidden = Boolean(visibles) && !visibles.has(tarjeta.dataset.curso);
+      }
+      for (const bloque of documento.querySelectorAll('#bloques-movil details')) {
+        bloque.hidden = Boolean(visibles) && !bloque.querySelector('[data-curso]:not([hidden])');
+      }
+      const sinResultados = $('estado-sin-resultados');
+      if (sinResultados) sinResultados.hidden = !visibles || visibles.size > 0;
+      // Las columnas no se mueven: se desplaza la malla de escritorio hasta la primera tarjeta que coincide.
+      if (visibles?.size > 0) {
+        documento.querySelector('#columnas-escritorio [data-curso]:not([hidden])')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+      }
+    },
     // verdes: { seHabilitan, porCreditos, origen, creditos } o null (caminoAbierto no se pinta);
     // simulacion: { codigo, bloqueados } o null.
     mostrarConsecuencias({ verdes = null, simulacion = null } = {}) {
@@ -388,6 +405,56 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
     quitarConsecuencias() {
       consecuencias = {};
       pintarTodo();
+    },
+  };
+}
+
+// HU04: buscador y chips de filtro de la malla. alCambiar({ texto, filtro }) en cada tecla o cambio de chip.
+// reiniciar() vacía el buscador y vuelve a "Todos" sin llamar a alCambiar.
+const CHIP_ACTIVO = 'bg-light-primary text-light-on-primary border border-light-primary';
+const CHIP_INACTIVO = 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container';
+
+export function textoResultadoBusqueda(cantidad, total) {
+  if (cantidad === null) return '';
+  return cantidad === 1 ? `Se muestra 1 de ${total} cursos` : `Se muestran ${cantidad} de ${total} cursos`;
+}
+
+export function crearBuscador({ documento = document, alCambiar = () => {} } = {}) {
+  const entrada = documento.getElementById('search-course');
+  const chips = [...documento.querySelectorAll('#filter-chips [data-filter]')];
+  const resultado = documento.getElementById('resultado-busqueda');
+  let filtro = 'todos';
+
+  function pintarChips() {
+    for (const chip of chips) {
+      const activo = chip.dataset.filter === filtro;
+      chip.setAttribute('aria-pressed', String(activo));
+      chip.className = chip.className.replace(CHIP_ACTIVO, '').replace(CHIP_INACTIVO, '').trim() + ' ' + (activo ? CHIP_ACTIVO : CHIP_INACTIVO);
+    }
+  }
+  const valor = () => ({ texto: entrada.value, filtro });
+
+  entrada.form?.addEventListener('submit', (evento) => evento.preventDefault());
+  entrada.addEventListener('input', () => alCambiar(valor()));
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      filtro = chip.dataset.filter;
+      pintarChips();
+      alCambiar(valor());
+    });
+  }
+  pintarChips();
+
+  return {
+    valor,
+    reiniciar() {
+      entrada.value = '';
+      filtro = 'todos';
+      pintarChips();
+    },
+    // cantidad: cursos que coinciden, o null si no hay búsqueda ni filtro.
+    mostrarResultado(cantidad, total) {
+      resultado.textContent = textoResultadoBusqueda(cantidad, total);
     },
   };
 }

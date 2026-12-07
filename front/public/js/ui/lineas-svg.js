@@ -32,6 +32,11 @@ export function estiloArista(arista, { verdes = null, rojas = [], aprobados = []
 
 const redondear = (n) => Math.round(n * 10) / 10;
 
+// HU04: una arista se dibuja solo si sus dos tarjetas existen y no están ocultas por la búsqueda.
+export function extremosVisibles(origen, destino) {
+  return Boolean(origen && destino) && !origen.hidden && !destino.hidden;
+}
+
 // Curva cúbica del borde derecho del prerrequisito al borde izquierdo del curso, relativa al contenedor.
 export function calcularRuta(origen, destino, contenedor) {
   const x1 = redondear(origen.right - contenedor.left);
@@ -68,7 +73,7 @@ export function crearLineas({ documento = document, ventana = window } = {}) {
     for (const { arista, nombre } of conEstilo) {
       const origen = columnas.querySelector(`[data-curso="${arista.desde}"]`);
       const destino = columnas.querySelector(`[data-curso="${arista.hacia}"]`);
-      if (!origen || !destino) continue;
+      if (!extremosVisibles(origen, destino)) continue;
       const estilo = ESTILO[nombre];
       const ruta = documento.createElementNS(SVG, 'path');
       ruta.setAttribute('d', calcularRuta(origen.getBoundingClientRect(), destino.getBoundingClientRect(), marco));

@@ -1,7 +1,7 @@
 // Líneas de prerrequisitos (HU03): geometría pura y aristas desde los datos de la API.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aristasDe, calcularRuta, estiloArista } from '../public/js/ui/lineas-svg.js';
+import { aristasDe, calcularRuta, estiloArista, extremosVisibles } from '../public/js/ui/lineas-svg.js';
 
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
 
@@ -71,4 +71,14 @@ test('estiloArista: sin consecuencias sigue la cadena del curso seleccionado', (
   assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-281' }, {}, new Set(['IS-182', 'IS-281'])), 'cadena');
   assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }, {}, new Set(['IS-182', 'IS-281'])), 'atenuado');
   assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }), 'normal');
+});
+
+test('extremosVisibles: solo se dibuja una arista con sus dos tarjetas presentes y visibles (HU04)', () => {
+  const visible = { hidden: false };
+  const oculta = { hidden: true };
+  assert.equal(extremosVisibles(visible, visible), true);
+  assert.equal(extremosVisibles(visible, oculta), false);
+  assert.equal(extremosVisibles(oculta, visible), false);
+  assert.equal(extremosVisibles(null, visible), false);
+  assert.equal(extremosVisibles(visible, undefined), false);
 });

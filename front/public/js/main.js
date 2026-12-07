@@ -2,6 +2,7 @@
 // Sprint 2: catálogo, malla, detalle, avance del invitado y cadena.
 // Sprint 3: sesión (GET /api/me elige el avance de la cuenta o el del invitado) y aviso si un guardado falla.
 // Sprint 4: verde al aprobar (HU21), rojo y aviso al desaprobar, simulación desde el detalle y "Limpiar" (HU22).
+// Sprint 5: buscar y filtrar (HU04); "Limpiar" también quita la búsqueda.
 import { crearApiCliente } from './infraestructura/api-cliente.js';
 import { crearCatalogoApi } from './infraestructura/catalogo-api.js';
 import { crearCuentasApi } from './infraestructura/cuentas-api.js';
@@ -10,7 +11,8 @@ import { crearProgresoRemoto } from './infraestructura/progreso-remoto.js';
 import { crearMarcadorEstado } from './aplicacion/marcar-estado.js';
 import { simularDesaprobado } from './aplicacion/simular-desaprobado.js';
 import { antecesores, dependientes } from './dominio/caminos.js';
-import { crearAvisoDesmarcar, crearVistaMalla } from './ui/malla.js';
+import { coincideCurso, normalizarTexto } from './dominio/busqueda.js';
+import { crearAvisoDesmarcar, crearBuscador, crearVistaMalla } from './ui/malla.js';
 import { crearPanelDetalle } from './ui/detalle.js';
 import { crearLineas } from './ui/lineas-svg.js';
 import { crearAvisoGuardado, crearBarraSesion } from './ui/sesion.js';
@@ -156,8 +158,26 @@ function simular(codigo) {
   pintarConsecuencias(marcador.modelo());
 }
 
-// "Limpiar": quita el verde pasajero, la simulación y la selección. El rojo real y el verde de los aprobados se quedan.
+// HU04: oculta lo que no coincide con la búsqueda y el filtro, y redibuja las líneas entre tarjetas visibles.
+function aplicarBusqueda() {
+  if (cursos.length === 0) return; // Aún no cargó el catálogo.
+  const { texto, filtro } = buscador.valor();
+  const activa = normalizarTexto(texto) !== '' || filtro !== 'todos';
+  const visibles = activa ? new Set(cursos.filter((curso) => coincideCurso(curso, { texto, filtro })).map((curso) => curso.codigo)) : null;
+  vista.filtrar(visibles);
+  buscador.mostrarResultado(visibles ? visibles.size : null, cursos.length);
+  lineas.redibujar();
+}
+
+function quitarBusqueda() {
+  buscador.reiniciar();
+  aplicarBusqueda();
+}
+
+// "Limpiar": quita el verde pasajero, la simulación, la selección, la búsqueda y el filtro.
+// El rojo real y el verde de los aprobados se quedan.
 function limpiar() {
+  quitarBusqueda();
   panel.cerrar();
   verdes = null;
   terminarSimulacion();
@@ -176,6 +196,11 @@ async function cerrarSesion() {
 
 const panel = crearPanelDetalle({ catalogo, alCerrar: quitarSeleccion, alSimular: simular });
 document.getElementById('btn-limpiar').addEventListener('click', limpiar);
+document.getElementById('btn-quitar-filtros').addEventListener('click', () => {
+  quitarBusqueda();
+  document.getElementById('search-course').focus();
+});
+const buscador = crearBuscador({ alCambiar: aplicarBusqueda });
 const barra = crearBarraSesion({ alCerrarSesion: cerrarSesion });
 const vista = crearVistaMalla({
   alSeleccionar: seleccionar,
@@ -191,6 +216,7 @@ async function cargar() {
     marcador ??= crearMarcadorEstado({ progreso: usuario ? crearProgresoRemoto(cliente) : crearProgresoLocal() });
     cursos = await catalogo.listarCursos();
     vista.mostrar(cursos);
+    aplicarBusqueda(); // Reintentar redibuja las tarjetas: se vuelve a aplicar la búsqueda que hubiera.
     lineas.dibujar(cursos);
     const modelo = await marcador.cargar(cursos);
     mostrarModelo(modelo);

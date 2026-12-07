@@ -130,3 +130,12 @@ test('situacionVisual: sin la marca opcional no aparece "Opcional"', () => {
   const electivo = { codigo: 'IS-885', situacion: 'habilitado', desaprobado: false, opcional: false, motivos: [] };
   assert.deepEqual(situacionVisual({ evaluacion: electivo }).lineas, []);
 });
+
+import { textoResultadoBusqueda } from '../public/js/ui/malla.js';
+
+test('textoResultadoBusqueda: vacío sin búsqueda, singular y plural', () => {
+  assert.equal(textoResultadoBusqueda(null, 62), '');
+  assert.equal(textoResultadoBusqueda(1, 62), 'Se muestra 1 de 62 cursos');
+  assert.equal(textoResultadoBusqueda(2, 62), 'Se muestran 2 de 62 cursos');
+  assert.equal(textoResultadoBusqueda(0, 62), 'Se muestran 0 de 62 cursos');
+});
