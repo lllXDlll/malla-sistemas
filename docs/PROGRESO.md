@@ -4,7 +4,7 @@ El agente actualiza este archivo al terminar cada tarea o historia. El usuario l
 
 Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la causa) · `hecha`.
 
-## Sprint actual: 4 (Sprints 1 y 2 terminados el 2026-12-06; Sprint 3 terminado el 2026-12-07)
+## Sprint actual: 5 (Sprints 1 y 2 terminados el 2026-12-06; Sprints 3 y 4 terminados el 2026-12-07)
 
 ## Historias
 
@@ -23,9 +23,9 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU17 | Crear una cuenta | 3 | hecha | 2026-12-07 | Pruebas de registro (409 con mayúsculas, Turnstile rechazado sin tocar D1); el usuario creó una cuenta en la URL pública con Turnstile real; D1: 1 usuario, hash y sal en base64 |
 | HU18 | Iniciar y cerrar sesión | 3 | hecha | 2026-12-07 | curl: login 200 con cookie HttpOnly, Secure, SameSite=Lax, 7 días; logout 204 y la cookie deja de servir (401); 5 fallos → 429 "Cuenta bloqueada por 15 minutos"; mismo mensaje para correo inexistente; confirmado por el usuario |
 | HU19 | Guardar mi avance individual en la nube | 3 | hecha | 2026-12-07 | IS-281 aprobado en un navegador y visto en otro con la misma cuenta; GET /api/progreso con la cookie igual a D1 (IS-182, IS-281); sin cookie 401; un guardado fallido revierte la tarjeta (Chrome sin interfaz); confirmado por el usuario |
-| HU21 | Ver en verde lo que se libera al aprobar | 4 | pendiente | | |
-| HU22 | Ver en rojo lo que se bloquea al desaprobar | 4 | pendiente | | |
-| HU07 | Ver el avance hacia el grado | 4 | pendiente | | |
+| HU21 | Ver en verde lo que se libera al aprobar | 4 | hecha | 2026-12-07 | D14, D15 automáticas; Chrome sin interfaz: al aprobar IS-182 solo IS-281 queda en verde intenso con "Se habilita"; tras Limpiar y al recargar IS-182 sigue verde ("Aprobado") con su línea a IS-281; líneas de aprobados #16A34A 3 px; confirmado por el usuario |
+| HU22 | Ver en rojo lo que se bloquea al desaprobar | 4 | hecha | 2026-12-07 | D16 automática; Chrome sin interfaz: desaprobar pinta rojo, líneas discontinuas y aviso "Se bloquea…"; simular IS-482 "se bloquean 2 cursos (6 créditos)" sin PUT/DELETE y termina al cerrar; el rojo se mantiene al recargar; confirmado por el usuario |
+| HU07 | Ver el avance hacia el grado | 4 | hecha | 2026-12-07 | D03, D22, D23 automáticas; Chrome sin interfaz (14 chequeos): 3 barras desde GET /api/requisitos, casilla de inglés completa idioma y se conserva al recargar (localStorage); confirmado por el usuario |
 | HU10 | Armar la carga del semestre con límite de créditos | 5 | pendiente | | |
 | HU11 | Controlar los electivos | 5 | pendiente | | |
 | HU12 | Avisar sobre cursos no exonerables | 5 | pendiente | | |
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-07 · Cierre del Sprint 4 (tareas 5.2 y 5.3) · HU21, HU22, HU07
+
+- **Archivos:** docs/PROGRESO.md, docs/05-HISTORIAS.md
+- **Comando:** npm test (back 101/101, front 133/133); Chrome sin interfaz (malla 25/25, avance 14/14); comparación sha256 de los 27 archivos públicos con los locales
+- **Resultado:** HU21, HU22 y HU07 desplegadas en la URL pública y confirmadas por el usuario en la demo. Commits 1f13f83 (verde solo para lo que se habilita y verde fijo de los aprobados) y 4bb0132 (líneas verdes más llamativas).
+- **¿Coincide con lo esperado?:** sí, con el ajuste pedido en la demo
+- **Notas:** cambio tras la primera demo: `caminoAbierto` ya no se pinta (solo el siguiente curso inmediato se habilita) y los cursos aprobados quedan siempre en verde con todas sus líneas hasta cambiar su estado. P09 sigue abierto con su defecto aplicado. La casilla de inglés se guarda en localStorage también con cuenta.
 
 ### 2026-12-07 · Cierre del Sprint 3 (tarea 7.4) · HU17, HU18, HU19
 

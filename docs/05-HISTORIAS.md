@@ -197,12 +197,13 @@ Como estudiante, quiero que cada cambio se guarde en mi cuenta, para verlo igual
 
 Como estudiante, quiero ver qué cursos se abren cuando apruebo uno, para entender el valor de cada curso.
 
-- [ ] Se cumplen D14 y D15.
-- [ ] `seHabilitan`: tarjeta verde intensa, candado abierto, texto "Se habilita".
-- [ ] `caminoAbierto`: tarjeta verde claro, texto "Camino abierto".
-- [ ] `porCreditos`: además, texto "Alcanzaste N créditos".
-- [ ] `aristas`: líneas verdes continuas.
-- [ ] El resaltado dura hasta hacer clic en otro curso o en "Limpiar".
+- [x] Se cumplen D14 y D15.
+- [x] `seHabilitan`: tarjeta verde intensa, candado abierto, texto "Se habilita". Solo se pinta el siguiente curso inmediato.
+- [x] `caminoAbierto` no se pinta (cambio tras la demo del Sprint 4: para llevar un curso más adelante de la cadena hay que aprobar primero el siguiente).
+- [x] `porCreditos`: además, texto "Alcanzaste N créditos".
+- [x] `aristas`: líneas verdes continuas hacia lo que se habilita.
+- [x] El verde de "Se habilita" dura hasta hacer clic en otro curso, en "Limpiar" o cambiar otro estado.
+- [x] Los cursos aprobados quedan siempre en verde (tarjeta con ícono y texto "Aprobado", y todas las líneas que salen de ellos) hasta que cambia su estado.
 
 **Archivos:** `dominio/caminos.js`, `ui/lineas-svg.js`, `ui/malla.js`.
 
@@ -210,11 +211,11 @@ Como estudiante, quiero ver qué cursos se abren cuando apruebo uno, para entend
 
 Como estudiante, quiero ver qué cursos se cierran cuando desapruebo uno, para medir la consecuencia antes de matricularme.
 
-- [ ] Se cumple D16.
-- [ ] Al marcar IS-482 como desaprobado, IS-581 e IS-582 quedan en rojo con candado cerrado, texto "Bloqueado por IS-482", y aparece el aviso "Se bloquean 2 cursos (6 créditos)".
-- [ ] `aristas`: líneas rojas discontinuas.
-- [ ] El rojo se mantiene mientras IS-482 siga desaprobado, también al recargar, y desaparece al marcarlo como aprobado.
-- [ ] El botón "Simular" del detalle muestra el mismo efecto sin guardar el cambio.
+- [x] Se cumple D16.
+- [x] Al marcar IS-482 como desaprobado, IS-581 e IS-582 quedan en rojo con candado cerrado, texto "Bloqueado por IS-482", y aparece el aviso "Se bloquean 2 cursos (6 créditos)".
+- [x] `aristas`: líneas rojas discontinuas.
+- [x] El rojo se mantiene mientras IS-482 siga desaprobado, también al recargar, y desaparece al marcarlo como aprobado.
+- [x] El botón "Simular" del detalle muestra el mismo efecto sin guardar el cambio.
 
 **Archivos:** `dominio/caminos.js`, `aplicacion/simular-desaprobado.js`, `ui/detalle.js`, `ui/lineas-svg.js`.
 
@@ -224,9 +225,9 @@ Como estudiante, quiero ver cuánto me falta por categoría, para planificar mi 
 
 Opcional: el foco de la demo es la malla. Se hace solo si queda tiempo en el Sprint 4.
 
-- [ ] Se cumplen D03, D22 y D23.
-- [ ] 3 barras con valores de `GET /api/requisitos`: obligatorias (56 cursos, 202 créditos), electivas (3 cursos, 9 créditos) e idioma (6 créditos).
-- [ ] Idioma se marca a mano con la casilla "Idioma inglés acreditado" (el inglés cuenta para el grado, pero la página no lo verifica; ver P04), guardada junto al progreso (invitado: localStorage; con cuenta: ver `docs/07-PENDIENTES.md`).
+- [x] Se cumplen D03, D22 y D23.
+- [x] 3 barras con valores de `GET /api/requisitos`: obligatorias (56 cursos, 202 créditos), electivas (3 cursos, 9 créditos) e idioma (6 créditos).
+- [x] Idioma se marca a mano con la casilla "Idioma inglés acreditado" (el inglés cuenta para el grado, pero la página no lo verifica; ver P04), guardada junto al progreso (invitado: localStorage; con cuenta: ver `docs/07-PENDIENTES.md`).
 
 **Archivos:** `dominio/avance-grado.js`, `front/public/avance.html`, `ui/avance.js`.
 
