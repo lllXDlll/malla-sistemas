@@ -1,0 +1,161 @@
+/* Tema visual (claro y oscuro). Lo cargan las 4 páginas antes de Tailwind.
+   Cada color semántico de js/tailwind-config.js lee una variable --c-<token> en formato "R G B".
+   El nombre light-* es histórico: ahora es el color del tema activo. La clase dark en <html> la pone
+   js/infraestructura/tema-inicial.js antes del primer pintado. */
+:root {
+  --c-type-general: 37 99 235;
+  --c-on-type-general: 255 255 255;
+  --c-type-general-bg: 239 246 255;
+  --c-on-type-general-bg: 30 64 175;
+  --c-type-especifico: 217 119 6;
+  --c-on-type-especifico: 42 42 42;
+  --c-type-especifico-bg: 255 251 235;
+  --c-on-type-especifico-bg: 146 64 14;
+  --c-type-especialidad: 124 58 237;
+  --c-on-type-especialidad: 255 255 255;
+  --c-type-especialidad-bg: 245 243 255;
+  --c-on-type-especialidad-bg: 91 33 182;
+  --c-status-available: 21 128 61;
+  --c-on-status-available: 255 255 255;
+  --c-status-available-bg: 220 252 231;
+  --c-on-status-available-bg: 20 83 45;
+  --c-status-open-path: 4 120 87;
+  --c-on-status-open-path: 255 255 255;
+  --c-status-open-path-bg: 236 253 245;
+  --c-on-status-open-path-bg: 6 95 70;
+  --c-status-blocked: 185 28 28;
+  --c-on-status-blocked: 255 255 255;
+  --c-status-blocked-bg: 254 242 242;
+  --c-on-status-blocked-bg: 153 27 27;
+  --c-status-retake: 220 38 38;
+  --c-on-status-retake: 255 255 255;
+  --c-status-retake-bg: 255 245 245;
+  --c-on-status-retake-bg: 153 27 27;
+  --c-status-locked: 100 116 139;
+  --c-on-status-locked: 255 255 255;
+  --c-status-locked-bg: 248 250 252;
+  --c-on-status-locked-bg: 71 85 105;
+  --c-light-primary: 0 55 176;
+  --c-light-on-primary: 255 255 255;
+  --c-light-primary-container: 29 78 216;
+  --c-light-on-primary-container: 202 211 255;
+  --c-light-secondary: 77 91 148;
+  --c-light-on-secondary: 255 255 255;
+  --c-light-secondary-container: 176 190 254;
+  --c-light-on-secondary-container: 61 76 131;
+  --c-light-tertiary: 127 37 0;
+  --c-light-on-tertiary: 255 255 255;
+  --c-light-tertiary-container: 167 52 0;
+  --c-light-on-tertiary-container: 255 201 183;
+  --c-light-error: 186 26 26;
+  --c-light-on-error: 255 255 255;
+  --c-light-error-container: 255 218 214;
+  --c-light-on-error-container: 147 0 10;
+  --c-light-background: 250 248 255;
+  --c-light-on-background: 26 27 35;
+  --c-light-surface: 250 248 255;
+  --c-light-surface-dim: 217 217 229;
+  --c-light-surface-bright: 250 248 255;
+  --c-light-surface-container-lowest: 255 255 255;
+  --c-light-surface-container-low: 243 242 254;
+  --c-light-surface-container: 237 237 249;
+  --c-light-surface-container-high: 232 231 243;
+  --c-light-surface-container-highest: 226 225 237;
+  --c-light-on-surface: 26 27 35;
+  --c-light-surface-variant: 224 225 244;
+  --c-light-on-surface-variant: 67 70 85;
+  --c-light-outline: 116 118 134;
+  --c-light-outline-variant: 196 197 215;
+  --c-light-inverse-surface: 46 48 57;
+  --c-light-inverse-on-surface: 240 240 251;
+  --c-light-inverse-primary: 183 196 255;
+  /* Líneas de prerrequisitos (ui/lineas-svg.js). */
+  --linea-normal: #94A3B8;
+  --linea-cadena: #0037B0;
+  --linea-habilita: #22C55E;
+  --linea-aprobada: #16A34A;
+  --linea-bloqueo: #B91C1C;
+}
+
+html.dark {
+  --c-type-general: 96 165 250;
+  --c-on-type-general: 11 26 51;
+  --c-type-general-bg: 23 37 84;
+  --c-on-type-general-bg: 191 219 254;
+  --c-type-especifico: 245 158 11;
+  --c-on-type-especifico: 31 19 0;
+  --c-type-especifico-bg: 58 36 5;
+  --c-on-type-especifico-bg: 252 211 77;
+  --c-type-especialidad: 167 139 250;
+  --c-on-type-especialidad: 30 11 58;
+  --c-type-especialidad-bg: 46 16 101;
+  --c-on-type-especialidad-bg: 221 214 254;
+  --c-status-available: 74 222 128;
+  --c-on-status-available: 5 46 22;
+  --c-status-available-bg: 15 46 28;
+  --c-on-status-available-bg: 187 247 208;
+  --c-status-open-path: 52 211 153;
+  --c-on-status-open-path: 2 44 34;
+  --c-status-open-path-bg: 6 78 59;
+  --c-on-status-open-path-bg: 209 250 229;
+  --c-status-blocked: 248 113 113;
+  --c-on-status-blocked: 69 10 10;
+  --c-status-blocked-bg: 59 16 16;
+  --c-on-status-blocked-bg: 254 202 202;
+  --c-status-retake: 248 113 113;
+  --c-on-status-retake: 69 10 10;
+  --c-status-retake-bg: 45 21 21;
+  --c-on-status-retake-bg: 254 202 202;
+  --c-status-locked: 148 163 184;
+  --c-on-status-locked: 15 23 42;
+  --c-status-locked-bg: 24 26 36;
+  --c-on-status-locked-bg: 169 180 198;
+  --c-light-primary: 183 196 255;
+  --c-light-on-primary: 0 38 130;
+  --c-light-primary-container: 220 225 255;
+  --c-light-on-primary-container: 202 211 255;
+  --c-light-secondary: 183 196 255;
+  --c-light-on-secondary: 29 44 99;
+  --c-light-secondary-container: 53 67 123;
+  --c-light-on-secondary-container: 164 178 241;
+  --c-light-tertiary: 255 181 156;
+  --c-light-on-tertiary: 92 25 0;
+  --c-light-tertiary-container: 167 52 0;
+  --c-light-on-tertiary-container: 255 201 183;
+  --c-light-error: 255 180 171;
+  --c-light-on-error: 105 0 5;
+  --c-light-error-container: 147 0 10;
+  --c-light-on-error-container: 255 218 214;
+  --c-light-background: 17 19 27;
+  --c-light-on-background: 226 225 237;
+  --c-light-surface: 17 19 27;
+  --c-light-surface-dim: 17 19 27;
+  --c-light-surface-bright: 55 57 66;
+  --c-light-surface-container-lowest: 12 14 22;
+  --c-light-surface-container-low: 26 27 35;
+  --c-light-surface-container: 30 31 39;
+  --c-light-surface-container-high: 40 41 50;
+  --c-light-surface-container-highest: 51 52 61;
+  --c-light-on-surface: 226 225 237;
+  --c-light-surface-variant: 67 70 85;
+  --c-light-on-surface-variant: 196 197 215;
+  --c-light-outline: 142 144 160;
+  --c-light-outline-variant: 67 70 85;
+  --c-light-inverse-surface: 0 0 0;
+  --c-light-inverse-on-surface: 46 48 57;
+  --c-light-inverse-primary: 33 81 218;
+  --linea-normal: #8E90A0;
+  --linea-cadena: #B7C4FF;
+  --linea-habilita: #4ADE80;
+  --linea-aprobada: #22C55E;
+  --linea-bloqueo: #F87171;
+  color-scheme: dark;
+  background-color: rgb(var(--c-light-surface));
+  color: rgb(var(--c-light-on-surface));
+}
+
+/* El hueco de los anillos de foco (ring-offset) es blanco por defecto en Tailwind. */
+html.dark *, html.dark ::before, html.dark ::after { --tw-ring-offset-color: rgb(var(--c-light-surface-container-lowest)); }
+
+/* Casillas del plugin forms de Tailwind: fondo blanco fijo si no están marcadas. */
+html.dark [type='checkbox']:not(:checked) { background-color: rgb(var(--c-light-surface-container-lowest)); }

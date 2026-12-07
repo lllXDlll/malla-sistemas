@@ -15,6 +15,11 @@ import { importarAvance, ErrorRespaldoInvalido } from './aplicacion/importar-ava
 import { avisoDeGuardado, crearBarraSesion } from './ui/sesion.js';
 import { crearVistaRespaldo, textoInformeImportacion } from './ui/respaldo.js';
 import { crearVistaAvance } from './ui/avance.js';
+import { crearTemaLocal } from './infraestructura/tema-local.js';
+import { montarSelectorTema } from './ui/tema.js';
+
+// Modo oscuro: selector de tema en la barra superior (solo estilo).
+montarSelectorTema(document.querySelector('[data-selector-tema]'), { repo: crearTemaLocal() });
 
 const cliente = crearApiCliente();
 const catalogo = crearCatalogoApi(cliente);

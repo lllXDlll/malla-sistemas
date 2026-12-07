@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acceso — Malla Curricular EPIS</title>
   <!-- Adaptado de stitch/acceso. Pestañas, envío y Turnstile: js/acceso-main.js y js/ui/acceso.js. -->
+  <link rel="stylesheet" href="/css/tema.css">
+  <script src="/js/infraestructura/tema-inicial.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
@@ -30,6 +32,8 @@
           <a href="planificador.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Planificador</a>
           <a href="avance.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Mi avance</a>
         </nav>
+        <!-- Modo oscuro: ui/tema.js monta aquí el selector de tema. -->
+        <div data-selector-tema></div>
       </div>
     </header>
 

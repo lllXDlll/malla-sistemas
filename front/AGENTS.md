@@ -21,6 +21,7 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
 - Las funciones de `dominio/` son puras: reciben datos, devuelven datos, no lanzan errores por reglas de negocio (devuelven `motivos`).
 - `infraestructura/progreso-local.js` y `infraestructura/progreso-remoto.js` exponen la misma interfaz: `listar()`, `guardar(codigo, estado)`, `quitar(codigo)`. `main.js` elige cuál usar según `GET /api/me`.
 - Todo `fetch` usa rutas relativas (`/api/cursos`), nunca la URL del back.
+- Excepción: `infraestructura/tema-inicial.js` es un script clásico (no módulo) que se carga en `<head>` antes de Tailwind para aplicar el tema sin destello. Es el único que no es módulo.
 
 ## Interacción con la malla
 
@@ -48,16 +49,30 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
 - Cada pantalla debe tener estados de carga, vacío y error.
 - Usa `<label>` en todo control y textos de estado legibles por lector de pantalla.
 
+## Tema claro y oscuro
+
+- La preferencia es "Claro", "Oscuro" o "Sistema" (por defecto), y se elige con el selector de la barra superior (`ui/tema.js`).
+- Se guarda en `localStorage` con la clave `malla-sistemas:tema` mediante `infraestructura/tema-local.js`. No va al back.
+- El tema oscuro es la clase `dark` en `<html>`.
+- Cada color semántico de `js/tailwind-config.js` lee una variable de `css/tema.css`. El archivo define cada color dos veces: el valor claro en `:root` y el oscuro en `html.dark`.
+- Los nombres `light-*` son históricos: hoy son el color del tema activo.
+- Reglas para los colores:
+  - No se usan variantes `dark:` ni colores fijos (`#hex`, `bg-white`, `gray-*`) en HTML ni en `ui/`.
+  - Un color nuevo se agrega como token en ambos bloques de `tema.css`.
+  - `test/tema-tokens.test.js` comprueba que cada token exista y que los pares de texto y fondo cumplan contraste AA en ambos temas.
+- Las líneas de `ui/lineas-svg.js` usan las variables `--linea-*` de `tema.css`.
+
 ## Colores de estado
 
-| Situación | Estilo de tarjeta | Línea | Ícono y texto |
-| --- | --- | --- | --- |
-| Aprobado (fijo hasta cambiar su estado) | verde claro | verde continua en todas las que salen de él | check_circle, "Aprobado" |
-| Se habilita al aprobar (pasajero, solo el siguiente curso inmediato) | verde intenso | verde continua gruesa | candado abierto, "Se habilita" |
-| Bloqueado por desaprobado | rojo | roja discontinua | candado cerrado, "Bloqueado por <código>" |
-| Desaprobado | borde rojo | ninguna | "Volver a llevar" |
-| No se puede marcar (requisitos sin cumplir) | gris atenuado, selector deshabilitado | ninguna | candado cerrado y sus motivos ("Falta IS-281") |
-| Electivo opcional (ya hay 3 electivos aprobados, R7) | sin cambio | sin cambio | ícono info, "Opcional" |
+| Situación | Estilo de tarjeta | Línea (claro) | Tema oscuro (tarjeta / línea) | Ícono y texto |
+| --- | --- | --- | --- | --- |
+| Aprobado (fijo hasta cambiar su estado) | verde claro | verde continua `#16A34A`, grosor 3, en todas las que salen de él | fondo verde muy oscuro, borde `#4ADE80` / `#22C55E` | check_circle, "Aprobado" |
+| Se habilita al aprobar (pasajero, solo el siguiente curso inmediato) | verde intenso | verde continua gruesa `#22C55E`, grosor 4 | fondo esmeralda oscuro, borde `#34D399` / `#4ADE80`, grosor 4 | candado abierto, "Se habilita" |
+| Bloqueado por desaprobado | rojo | roja discontinua `#B91C1C` | fondo rojo oscuro, borde `#F87171` / `#F87171` discontinua | candado cerrado, "Bloqueado por <código>" |
+| Desaprobado | borde rojo | ninguna | borde `#F87171` | "Volver a llevar" |
+| No se puede marcar (requisitos sin cumplir) | gris atenuado, selector deshabilitado | ninguna | gris oscuro atenuado | candado cerrado y sus motivos ("Falta IS-281") |
+| Electivo opcional (ya hay 3 electivos aprobados, R7) | sin cambio | sin cambio | sin cambio | ícono info, "Opcional" |
+| Normal / cadena del seleccionado | n/a | gris `#94A3B8` / azul `#0037B0` | `#8E90A0` / `#B7C4FF` | n/a |
 
 Nunca uses solo el color para comunicar el estado.
 

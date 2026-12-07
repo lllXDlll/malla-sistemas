@@ -7,6 +7,8 @@
   <!-- Adaptado de stitch/planificador_de_matr_cula (HU10, HU11, HU12). Sin datos de ejemplo:
        las listas las llena ui/planificador.js con GET /api/cursos y el avance de la malla (js/planificador-main.js).
        La carga es una simulación: no se guarda. -->
+  <link rel="stylesheet" href="/css/tema.css">
+  <script src="/js/infraestructura/tema-inicial.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
@@ -44,6 +46,8 @@
             <span data-sesion-nombre class="font-label text-label-lg text-light-on-surface max-w-[16ch] truncate"></span>
             <button type="button" data-cerrar-sesion class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-60">Cerrar sesión</button>
           </div>
+          <!-- Modo oscuro: ui/tema.js monta aquí el selector de tema. -->
+          <div data-selector-tema></div>
         </div>
       </div>
     </header>

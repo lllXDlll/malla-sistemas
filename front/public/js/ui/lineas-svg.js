@@ -3,18 +3,18 @@
 // En móvil no hay líneas. calcularRuta, aristasDe y estiloArista son puras y se prueban con node --test.
 // HU21 y HU22: las líneas que salen de un curso aprobado son verdes siempre; las que llegan a un curso que se
 // acaba de habilitar, verde gruesa (pasajera); y las bloqueadas por un desaprobado o una simulación, rojas
-// discontinuas. Colores de tailwind-config.js.
+// discontinuas. Los colores son variables CSS de /css/tema.css (cambian con el modo oscuro).
 
 const SVG = 'http://www.w3.org/2000/svg';
 const CURVA_MINIMA = 40;
 
-const ESTILO = {
-  normal: { stroke: '#94A3B8', width: '1.5', opacity: '0.7' },
-  cadena: { stroke: '#0037B0', width: '2.5', opacity: '1' },
-  atenuado: { stroke: '#94A3B8', width: '1.5', opacity: '0.12' },
-  habilita: { stroke: '#22C55E', width: '4', opacity: '1' },
-  aprobada: { stroke: '#16A34A', width: '3', opacity: '1' },
-  bloqueo: { stroke: '#B91C1C', width: '2', opacity: '1', dash: '6 4' },
+export const ESTILO = {
+  normal: { stroke: 'var(--linea-normal)', width: '1.5', opacity: '0.7' },
+  cadena: { stroke: 'var(--linea-cadena)', width: '2.5', opacity: '1' },
+  atenuado: { stroke: 'var(--linea-normal)', width: '1.5', opacity: '0.12' },
+  habilita: { stroke: 'var(--linea-habilita)', width: '4', opacity: '1' },
+  aprobada: { stroke: 'var(--linea-aprobada)', width: '3', opacity: '1' },
+  bloqueo: { stroke: 'var(--linea-bloqueo)', width: '2', opacity: '1', dash: '6 4' },
 };
 
 const clave = (arista) => `${arista.desde}>${arista.hacia}`;
@@ -78,7 +78,7 @@ export function crearLineas({ documento = document, ventana = window } = {}) {
       const ruta = documento.createElementNS(SVG, 'path');
       ruta.setAttribute('d', calcularRuta(origen.getBoundingClientRect(), destino.getBoundingClientRect(), marco));
       ruta.setAttribute('fill', 'none');
-      ruta.setAttribute('stroke', estilo.stroke);
+      ruta.style.stroke = estilo.stroke; // var() solo es fiable en la propiedad CSS, no en el atributo.
       ruta.setAttribute('stroke-width', estilo.width);
       ruta.setAttribute('stroke-opacity', estilo.opacity);
       if (estilo.dash) ruta.setAttribute('stroke-dasharray', estilo.dash);

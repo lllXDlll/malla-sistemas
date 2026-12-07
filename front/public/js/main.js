@@ -20,6 +20,11 @@ import { crearLineas } from './ui/lineas-svg.js';
 import { crearAvisoGuardado, crearBarraSesion } from './ui/sesion.js';
 import { crearAvisoBloqueo } from './ui/consecuencias.js';
 import { crearDialogoSubida } from './ui/subir-avance.js';
+import { crearTemaLocal } from './infraestructura/tema-local.js';
+import { montarSelectorTema } from './ui/tema.js';
+
+// Modo oscuro: selector de tema en la barra superior (solo estilo).
+montarSelectorTema(document.querySelector('[data-selector-tema]'), { repo: crearTemaLocal() });
 
 const cliente = crearApiCliente();
 const catalogo = crearCatalogoApi(cliente);
