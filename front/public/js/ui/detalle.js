@@ -1,6 +1,8 @@
 // Panel de detalle de un curso (HU02). Se abre al hacer clic en una tarjeta y se cierra con Esc o Cerrar;
 // al cerrar, el foco vuelve a la tarjeta que lo abrió y se avisa con alCerrar (HU03 quita la selección).
 // "Simular desaprobado" (HU22) avisa con alSimular(codigo); el panel no calcula ni guarda nada.
+// "Colapsar panel" lo desliza a la derecha y deja una pestaña para expandirlo; con el panel colapsado, abrir
+// otro curso solo cambia el contenido y la pestaña. Cerrar (Esc, Cerrar, fondo) vuelve al estado expandido.
 import { escaparHtml, textoMinimoCreditos, tipoDe } from './malla.js';
 
 function chips(codigos, vacio, clases) {
@@ -53,14 +55,55 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
   const cuerpo = documento.getElementById('panel-detalle-cuerpo');
   const botonesCerrar = [...documento.querySelectorAll('[data-cerrar-panel]')];
   const botonSimular = documento.querySelector('[data-simular]');
+  const botonColapsar = documento.querySelector('[data-colapsar-panel]');
+  const pestana = documento.getElementById('panel-pestana');
+  const pestanaCodigo = documento.querySelector('[data-pestana-codigo]');
   let origen = null;
   let codigoAbierto = null;
   let peticion = 0;
+  let colapsado = false;
+
+  // Colapsado: el panel sale de la pantalla hacia la derecha (translate-x-full) y queda inert, sin fondo;
+  // la pestaña del borde derecho lo vuelve a expandir. La selección y su resaltado no cambian.
+  function pintarColapsado() {
+    // Salir usa los tiempos surface-exit; volver, surface-enter (con reducir movimiento no hay transición).
+    for (const clase of ['duration-surface-exit', 'ease-surface-exit']) panel.classList.toggle(clase, colapsado);
+    for (const clase of ['duration-surface-enter', 'ease-surface-enter']) panel.classList.toggle(clase, !colapsado);
+    panel.classList.toggle('translate-x-full', colapsado);
+    panel.inert = colapsado;
+    fondo.hidden = colapsado;
+    if (pestana) pestana.hidden = !colapsado;
+    botonColapsar?.setAttribute('aria-expanded', String(!colapsado));
+    pestana?.setAttribute('aria-expanded', String(!colapsado));
+  }
+
+  function pintarPestana() {
+    if (!pestana || !codigoAbierto) return;
+    if (pestanaCodigo) pestanaCodigo.textContent = codigoAbierto;
+    pestana.setAttribute('aria-label', `Expandir el detalle de ${codigoAbierto}`);
+  }
+
+  function colapsar() {
+    if (panel.hidden || colapsado) return;
+    colapsado = true;
+    pintarColapsado();
+    pestana?.focus();
+  }
+
+  function expandir() {
+    if (panel.hidden || !colapsado) return;
+    colapsado = false;
+    pintarColapsado();
+    botonColapsar?.focus();
+  }
 
   function cerrar() {
     if (panel.hidden) return;
     panel.hidden = true;
+    colapsado = false;
+    pintarColapsado();
     fondo.hidden = true;
+    if (pestana) pestana.hidden = true;
     peticion += 1;
     codigoAbierto = null;
     alCerrar();
@@ -76,8 +119,10 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
     cuerpo.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant" role="status">Cargando el curso…</p>';
     panel.setAttribute('aria-label', `Detalle del curso ${codigo}`);
     panel.hidden = false;
-    fondo.hidden = false;
-    botonesCerrar[0]?.focus();
+    pintarColapsado();
+    pintarPestana();
+    // Colapsado: el foco se queda en la tarjeta en la que se hizo clic.
+    if (!colapsado) botonesCerrar[0]?.focus();
     try {
       const datos = await catalogo.obtenerCurso(codigo);
       if (actual !== peticion) return;
@@ -92,10 +137,12 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
   botonSimular?.addEventListener('click', () => {
     if (codigoAbierto) alSimular(codigoAbierto);
   });
+  botonColapsar?.addEventListener('click', colapsar);
+  pestana?.addEventListener('click', expandir);
   fondo.addEventListener('click', cerrar);
   documento.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape') cerrar();
+    if (evento.key === 'Escape') cerrar(); // También con el panel colapsado.
   });
 
-  return { abrir, cerrar, estaAbierto: () => !panel.hidden };
+  return { abrir, cerrar, colapsar, expandir, estaAbierto: () => !panel.hidden, estaColapsado: () => colapsado };
 }

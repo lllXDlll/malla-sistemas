@@ -59,6 +59,14 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Panel de detalle colapsable (tareas 1.1 a 4.1) · HU02, HU03
+
+- **Archivos:** front/public/index.html (botón "Colapsar panel" y pestaña #panel-pestana), front/public/js/ui/detalle.js (estado colapsado), front/test/detalle.test.js (nueva), docs/PROGRESO.md
+- **Comando:** npm test (back 112/112, front 256/256; las 5 pruebas nuevas fallaban antes del cambio); Chrome sin interfaz con el arnés local (15 comprobaciones, capturas en claro, oscuro y móvil); MCP `execute` procedimiento F (2 archivos); comparación sha256 de los 44 archivos públicos con los locales
+- **Resultado:** al colapsar, el panel queda fuera de la pantalla (x=1585 con 1585 px visibles), sin fondo oscuro, con la pestaña "IS-581" con el foco y la cadena resaltada; el panel colapsado es inert (no recibe foco). Con el panel colapsado, la tarjeta IS-281 recibe el clic, su cadena se resalta y la pestaña pasa a "IS-281" sin expandir. Expandir muestra el detalle de IS-281 con el foco en "Colapsar panel". Esc con el panel colapsado cierra todo y deja el foco en IS-281; la siguiente selección abre expandido. Transición de 200 ms al expandir y 150 ms al colapsar; con reducir movimiento, ninguna. Móvil (390 px): colapsar y expandir funcionan. Producción: 44/44 archivos iguales.
+- **¿Coincide con lo esperado?:** sí; falta la prueba del usuario (4.3)
+- **Notas:** decisión del usuario: con el panel colapsado, un clic en otra tarjeta no lo expande. La pestaña tapa unos 38 px del borde derecho de la malla.
+
 ### 2026-12-07 · Líneas de la cadena del curso seleccionado (tareas 1.1 a 3.1) · HU03, HU22
 
 - **Archivos:** front/public/js/ui/lineas-svg.js (estiloArista), front/test/lineas-svg.test.js, docs/PROGRESO.md

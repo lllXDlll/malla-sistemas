@@ -212,9 +212,13 @@
 
   <!-- Panel lateral de detalle -->
   <div id="panel-fondo" hidden class="fixed inset-0 z-40 bg-light-inverse-surface/30"></div>
-  <aside id="panel-detalle" hidden role="dialog" aria-modal="false" aria-labelledby="panel-detalle-titulo" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto bg-light-surface-container-lowest border-l border-light-outline-variant shadow-xl">
+  <aside id="panel-detalle" hidden role="dialog" aria-modal="false" aria-labelledby="panel-detalle-titulo" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto bg-light-surface-container-lowest border-l border-light-outline-variant shadow-xl transition-transform duration-surface-enter ease-surface-enter motion-reduce:transition-none">
     <div class="min-h-full p-5 flex flex-col gap-5">
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-2">
+        <!-- Colapsa el panel hacia la derecha; la pestaña #panel-pestana lo vuelve a expandir (ui/detalle.js). -->
+        <button data-colapsar-panel type="button" aria-label="Colapsar panel" title="Colapsar panel" aria-controls="panel-detalle" aria-expanded="true" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">keyboard_double_arrow_right</span>
+        </button>
         <button data-cerrar-panel type="button" aria-label="Cerrar" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
@@ -231,6 +235,11 @@
       </div>
     </div>
   </aside>
+  <!-- Pestaña del panel colapsado: muestra el código del curso seleccionado y expande el panel. -->
+  <button id="panel-pestana" type="button" hidden aria-controls="panel-detalle" aria-expanded="false" aria-label="Expandir el detalle" title="Expandir el detalle" class="fixed right-0 top-1/2 -translate-y-1/2 z-50 inline-flex flex-col items-center gap-1.5 px-1.5 py-3 rounded-l border border-r-0 border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+    <span class="material-symbols-outlined text-lg" aria-hidden="true">keyboard_double_arrow_left</span>
+    <span data-pestana-codigo class="font-mono text-mono-code [writing-mode:vertical-rl]"></span>
+  </button>
 
   <!-- Aviso al desmarcar (HU06), adaptado de stitch/malla_aviso_al_desmarcar. Esc equivale a "Cancelar". -->
   <dialog id="aviso-desmarcar" aria-labelledby="aviso-desmarcar-titulo" aria-describedby="aviso-desmarcar-texto" class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 backdrop:bg-light-inverse-surface/40">
