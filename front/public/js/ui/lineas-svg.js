@@ -12,8 +12,8 @@ const ESTILO = {
   normal: { stroke: '#94A3B8', width: '1.5', opacity: '0.7' },
   cadena: { stroke: '#0037B0', width: '2.5', opacity: '1' },
   atenuado: { stroke: '#94A3B8', width: '1.5', opacity: '0.12' },
-  habilita: { stroke: '#15803D', width: '3', opacity: '1' },
-  aprobada: { stroke: '#047857', width: '2', opacity: '1' },
+  habilita: { stroke: '#22C55E', width: '4', opacity: '1' },
+  aprobada: { stroke: '#16A34A', width: '3', opacity: '1' },
   bloqueo: { stroke: '#B91C1C', width: '2', opacity: '1', dash: '6 4' },
 };
 
