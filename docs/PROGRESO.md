@@ -59,6 +59,14 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Tarea 7.1 del Sprint 3 · HU17, HU18, HU19
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** back: la versión de la 5.3 (mismo código, sin cambios desde entonces). MCP `cloudflare` `execute` (procedimiento F: assets-upload-session con 20 archivos, workers/assets/upload, PUT workers/scripts/malla-front-e07, POST subdomain enabled:true); `curl` contra la URL del front
+- **Resultado:** SHA-256 de los 11 archivos cambiados y de src/index.js igual al local; Cloudflare pidió solo esos 11 (los otros 9 ya estaban). curl -I /acceso.html → 307 a /acceso, y /acceso → 200 con data-sitekey 0x4AAAAAAGjlKO0-nd4wWO_V. / sirve el mismo index.html que el local (hash igual); js/main.js y js/ui/sesion.js iguales. /api/cursos → 200. /api/progreso sin cookie → 401.
+- **¿Coincide con lo esperado?:** sí, con una diferencia: /acceso.html responde 307 a /acceso (redirección por defecto de los assets de Workers, igual que /index.html → /) en lugar de 200 directo. Los enlaces a acceso.html funcionan.
+- **Notas:** falta la demo en el navegador (7.2).
+
 ### 2026-12-07 · Tarea 5.3 del Sprint 3 · HU17, HU18, HU19
 
 - **Archivos:** docs/PROGRESO.md
