@@ -196,3 +196,53 @@ test('confirmar cambia los estados antes de esperar a la red; modelo() los refle
   liberar();
   assert.equal((await guardando).estados['IS-281'], A);
 });
+
+// Sprint 4 (HU21, HU22): rojo real desde el modelo y verde calculado sobre los estados previos.
+test('con IS-482 desaprobado, el modelo trae los bloqueados por desaprobado y sus aristas', async () => {
+  const marcador = crearMarcadorEstado({ progreso: progresoFalso({ 'IS-482': D }) });
+  const modelo = await marcador.cargar(cursos);
+  assert.deepEqual(modelo.bloqueadosPor, { 'IS-581': ['IS-482'], 'IS-582': ['IS-482'] });
+  assert.deepEqual(modelo.aristasRojas, [{ desde: 'IS-482', hacia: 'IS-581' }, { desde: 'IS-581', hacia: 'IS-582' }]);
+});
+
+test('sin desaprobados no hay bloqueados por desaprobado', async () => {
+  const modelo = await crearMarcadorEstado({ progreso: progresoFalso({ 'IS-482': A }) }).cargar(cursos);
+  assert.deepEqual(modelo.bloqueadosPor, {});
+  assert.deepEqual(modelo.aristasRojas, []);
+});
+
+test('dos desaprobados que bloquean el mismo curso aparecen los dos', async () => {
+  const catalogo = [
+    { codigo: 'AA-101', creditos: 3, semestre: 1, electivo: false, creditosMinimos: 0, prerrequisitos: [] },
+    { codigo: 'BB-101', creditos: 3, semestre: 1, electivo: false, creditosMinimos: 0, prerrequisitos: [] },
+    { codigo: 'CC-201', creditos: 4, semestre: 2, electivo: false, creditosMinimos: 0, prerrequisitos: ['AA-101', 'BB-101'] },
+  ];
+  const modelo = await crearMarcadorEstado({ progreso: progresoFalso({ 'AA-101': D, 'BB-101': D }) }).cargar(catalogo);
+  assert.deepEqual(modelo.bloqueadosPor, { 'CC-201': ['AA-101', 'BB-101'] });
+  assert.deepEqual(modelo.aristasRojas, [{ desde: 'AA-101', hacia: 'CC-201' }, { desde: 'BB-101', hacia: 'CC-201' }]);
+});
+
+test('caminosAlAprobar del marcador usa los estados actuales, antes de confirmar (D14)', async () => {
+  const marcador = crearMarcadorEstado({ progreso: progresoFalso() });
+  await marcador.cargar(cursos);
+  const caminos = marcador.caminosAlAprobar('IS-182');
+  assert.deepEqual(caminos.seHabilitan, ['IS-281']);
+  assert.deepEqual(caminos.caminoAbierto, ['IS-282']);
+  assert.deepEqual(marcador.estados(), {});
+});
+
+test('cursos() devuelve el catálogo cargado', async () => {
+  const marcador = crearMarcadorEstado({ progreso: progresoFalso() });
+  await marcador.cargar(cursos);
+  assert.equal(marcador.cursos(), cursos);
+});
+
+test('si desaprobar falla, el modelo vuelve sin bloqueados por desaprobado', async () => {
+  const progreso = progresoQueFalla({}, [1]);
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  progreso.activar();
+  await assert.rejects(marcador.confirmar(marcador.previsualizar('IS-482', D)));
+  assert.deepEqual(marcador.modelo().bloqueadosPor, {});
+  assert.deepEqual(marcador.modelo().aristasRojas, []);
+});

@@ -6,16 +6,32 @@
 // a los anteriores y el error se relanza para que la UI lo muestre (HU19).
 // confirmar y aprobarSemestre cambian los estados antes de su primera espera: la UI puede pintar
 // modelo() enseguida, sin esperar a la red, y volver a pintarlo si el guardado falla.
-import { APROBADO, creditosAprobados, evaluarMalla } from '../dominio/elegibilidad.js';
+import { APROBADO, DESAPROBADO, creditosAprobados, evaluarMalla } from '../dominio/elegibilidad.js';
 import { aplicarCambio, normalizarEstados, semestreAprobable } from '../dominio/coherencia.js';
+import { caminosAlAprobar, consecuenciasAlDesaprobar } from '../dominio/caminos.js';
 
 export function crearMarcadorEstado({ progreso }) {
   let cursos = [];
   let estados = {};
 
+  // HU22: mientras un curso está desaprobado, sus dependientes quedan bloqueados por él (R10).
+  // Por R14 ninguno de esos dependientes puede estar aprobado.
+  function bloqueosPorDesaprobado() {
+    const bloqueadosPor = {};
+    const aristas = new Map();
+    const desaprobados = cursos.map((curso) => curso.codigo).filter((codigo) => estados[codigo] === DESAPROBADO);
+    for (const codigo of desaprobados) {
+      const consecuencia = consecuenciasAlDesaprobar(cursos, codigo);
+      for (const bloqueado of consecuencia.bloqueados) (bloqueadosPor[bloqueado] ??= []).push(codigo);
+      for (const arista of consecuencia.aristas) aristas.set(`${arista.desde}>${arista.hacia}`, arista);
+    }
+    return { bloqueadosPor, aristasRojas: [...aristas.values()] };
+  }
+
   function modelo() {
     const semestres = [...new Set(cursos.map((curso) => curso.semestre))];
     return {
+      ...bloqueosPorDesaprobado(),
       estados: { ...estados },
       evaluaciones: evaluarMalla(cursos, estados),
       creditos: creditosAprobados(cursos, estados),
@@ -83,6 +99,15 @@ export function crearMarcadorEstado({ progreso }) {
     },
 
     modelo,
+
+    cursos() {
+      return cursos;
+    },
+
+    // HU21: lo que se abriría al aprobar `codigo`, calculado sobre los estados actuales (antes de confirmar).
+    caminosAlAprobar(codigo) {
+      return caminosAlAprobar(cursos, estados, codigo);
+    },
 
     previsualizar(codigo, nuevoEstado) {
       return aplicarCambio(cursos, estados, codigo, nuevoEstado);
