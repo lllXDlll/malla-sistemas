@@ -42,7 +42,7 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
   - Los enlaces de navegación apuntan a `index.html`, `planificador.html` y `avance.html`; el botón "Iniciar sesión" lleva a `acceso.html`.
   - Los créditos de cada semestre se calculan con los datos de la API: cursos no electivos más un solo electivo (P16).
   - Quita el filtro, la leyenda y el color de "Extracurricular": el plan vigente no tiene cursos extracurriculares.
-  - "Camino abierto" usa el ícono de candado abierto. La búsqueda ignora mayúsculas y tildes, y los filtros ocultan (no atenúan) los cursos que no coinciden. Cambia `min-h-[1024px]` por `min-h-screen`.
+  - "Camino abierto" no se pinta desde el Sprint 4: solo el siguiente curso inmediato se ve "Se habilita". La búsqueda ignora mayúsculas y tildes, y los filtros ocultan (no atenúan) los cursos que no coinciden. Cambia `min-h-[1024px]` por `min-h-screen`.
 - Conserva la estructura y clases que exporta Stitch. Agrega atributos `data-*` para enganchar el JavaScript (por ejemplo `data-curso="IS-281"`).
 - Reemplaza los datos de ejemplo de Stitch por plantillas vacías que llena `ui/`.
 - Cada pantalla debe tener estados de carga, vacío y error.
@@ -52,11 +52,12 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
 
 | Situación | Estilo de tarjeta | Línea | Ícono y texto |
 | --- | --- | --- | --- |
-| Se habilita al aprobar | verde intenso | verde continua | candado abierto, "Se habilita" |
-| Camino abierto, falta otro requisito | verde claro | verde continua fina | candado abierto, "Camino abierto" |
+| Aprobado (fijo hasta cambiar su estado) | verde claro | verde continua en todas las que salen de él | check_circle, "Aprobado" |
+| Se habilita al aprobar (pasajero, solo el siguiente curso inmediato) | verde intenso | verde continua gruesa | candado abierto, "Se habilita" |
 | Bloqueado por desaprobado | rojo | roja discontinua | candado cerrado, "Bloqueado por <código>" |
 | Desaprobado | borde rojo | ninguna | "Volver a llevar" |
 | No se puede marcar (requisitos sin cumplir) | gris atenuado, selector deshabilitado | ninguna | candado cerrado y sus motivos ("Falta IS-281") |
+| Electivo opcional (ya hay 3 electivos aprobados, R7) | sin cambio | sin cambio | ícono info, "Opcional" |
 
 Nunca uses solo el color para comunicar el estado.
 

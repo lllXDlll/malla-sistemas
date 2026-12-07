@@ -77,7 +77,8 @@ malla-sistemas/
     │       ├── main.js              raíz de composición del navegador (index.html)
     │       ├── acceso-main.js       raíz de composición de acceso.html
     │       ├── avance-main.js       raíz de composición de avance.html
-    │       ├── dominio/             elegibilidad, caminos, coherencia, carga, avance-grado
+    │       ├── planificador-main.js raíz de composición de planificador.html (solo lee el avance)
+    │       ├── dominio/             elegibilidad, caminos, coherencia, carga, avance-grado, busqueda, respaldo
     │       ├── aplicacion/          marcar-estado, simular-desaprobado, armar-carga
     │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, ingles-local, turnstile-widget
     │       └── ui/                  malla, detalle, consecuencias, avance, planificador, acceso, sesion, lineas-svg

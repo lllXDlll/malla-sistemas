@@ -213,7 +213,14 @@ export function textoBloqueadoPor(codigos) {
 //   evaluacion: de evaluarMalla; bloqueadoPor: lista de desaprobados que lo bloquean (o vacía);
 //   simuladoPor: código simulado si el curso está en su bloqueo; verde: 'habilita' | null;
 //   origenVerde: curso aprobado; alcanzaste: créditos si se habilitó por créditos (o null).
-export function situacionVisual({ evaluacion, bloqueadoPor = [], simuladoPor = null, verde = null, origenVerde = null, alcanzaste = null }) {
+// HU11: un electivo con la marca opcional (R7) suma la línea "Opcional", sin cambiar el estilo.
+export function situacionVisual(datos) {
+  const visual = situacionBase(datos);
+  if (!datos.evaluacion?.opcional) return visual;
+  return { ...visual, lineas: [...visual.lineas, ['info', 'Opcional']] };
+}
+
+function situacionBase({ evaluacion, bloqueadoPor = [], simuladoPor = null, verde = null, origenVerde = null, alcanzaste = null }) {
   const motivos = evaluacion?.situacion === 'bloqueado' ? evaluacion.motivos.map((m) => ['lock', textoMotivo(m)]) : [];
   if (simuladoPor) {
     return { estilo: 'rojo', lineas: [['lock', textoBloqueadoPor([simuladoPor])]], lector: `Simulación: ${textoBloqueadoPor([simuladoPor])}.` };

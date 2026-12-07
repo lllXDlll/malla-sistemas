@@ -118,3 +118,15 @@ test('la simulación muestra "Bloqueado por" con el aviso de simulación para el
   assert.deepEqual(visual.lineas, [['lock', 'Bloqueado por IS-482']]);
   assert.equal(visual.lector, 'Simulación: Bloqueado por IS-482.');
 });
+
+test('situacionVisual: un electivo opcional muestra "Opcional" sin cambiar el estilo', () => {
+  const opcional = { codigo: 'IS-885', situacion: 'habilitado', desaprobado: false, opcional: true, motivos: [] };
+  const visual = situacionVisual({ evaluacion: opcional });
+  assert.equal(visual.estilo, 'normal');
+  assert.deepEqual(visual.lineas, [['info', 'Opcional']]);
+});
+
+test('situacionVisual: sin la marca opcional no aparece "Opcional"', () => {
+  const electivo = { codigo: 'IS-885', situacion: 'habilitado', desaprobado: false, opcional: false, motivos: [] };
+  assert.deepEqual(situacionVisual({ evaluacion: electivo }).lineas, []);
+});

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planificador de matrícula — Malla Curricular EPIS</title>
+  <!-- Adaptado de stitch/planificador_de_matr_cula (HU10, HU11, HU12). Sin datos de ejemplo:
+       las listas las llena ui/planificador.js con GET /api/cursos y el avance de la malla (js/planificador-main.js).
+       La carga es una simulación: no se guarda. -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="module" src="/js/planificador-main.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Barra superior común -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 lg:px-6 py-3">
+      <div class="max-w-[1960px] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-md text-light-on-surface">Malla Curricular</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Escuela Profesional de Ingeniería de Sistemas · Plan 2018 Reajustado</p>
+        </div>
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+          <a href="index.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Malla</a>
+          <a href="planificador.html" aria-current="page" class="px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Planificador</a>
+          <a href="avance.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Mi avance</a>
+        </nav>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span id="contador-creditos" aria-live="polite" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
+          </div>
+          <!-- Sesión (HU18): ui/sesion.js muestra "Iniciar sesión" o el nombre y "Cerrar sesión". -->
+          <a href="acceso.html" data-sesion-invitado hidden class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Iniciar sesión</a>
+          <div data-sesion-usuario hidden class="inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">account_circle</span>
+            <span data-sesion-nombre class="font-label text-label-lg text-light-on-surface max-w-[16ch] truncate"></span>
+            <button type="button" data-cerrar-sesion class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-60">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 p-4 lg:p-6">
+      <div class="max-w-6xl mx-auto flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Arma tu carga del semestre</h2>
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-lg text-light-primary" aria-hidden="true">info</span>
+            <span class="font-body text-body-sm">Simulación: esta carga no se guarda.</span>
+          </div>
+        </div>
+
+        <!-- Estado: carga -->
+        <section id="planificador-cargando" aria-live="polite">
+          <div class="flex items-center gap-2 text-light-on-surface-variant mb-4">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">hourglass_top</span>
+            <p class="font-title text-title-md text-light-on-surface" role="status">Cargando los cursos que puedes llevar…</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-hidden="true">
+            <div class="h-64 rounded-lg bg-light-surface-container border border-light-outline-variant animate-pulse"></div>
+            <div class="h-64 rounded-lg bg-light-surface-container border border-light-outline-variant animate-pulse"></div>
+          </div>
+        </section>
+
+        <!-- Estado: error -->
+        <section id="planificador-error" hidden>
+          <div role="alert" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-12 flex flex-col items-center justify-center text-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-status-blocked-bg text-on-status-blocked-bg flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">error</span>
+            </div>
+            <p class="font-headline text-headline-sm text-light-on-surface">No pudimos cargar el planificador.</p>
+            <p id="planificador-error-mensaje" class="font-body text-body-md text-light-on-surface-variant"></p>
+            <button id="btn-reintentar" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              Reintentar
+            </button>
+          </div>
+        </section>
+
+        <!-- Dos columnas en escritorio, una debajo de otra en celular -->
+        <div id="planificador-contenido" hidden class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+          <!-- Columna izquierda: Cursos que puedes llevar -->
+          <section aria-labelledby="heading-available" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h3 id="heading-available" tabindex="-1" class="font-headline text-headline-sm text-light-on-surface">Cursos que puedes llevar</h3>
+            </div>
+            <div id="available-list" class="flex flex-col gap-3"></div>
+            <p id="available-empty" hidden class="font-body text-body-md text-light-on-surface-variant">No hay más cursos que puedas llevar.</p>
+          </section>
+
+          <!-- Columna derecha: Tu carga -->
+          <section aria-labelledby="heading-selected" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h3 id="heading-selected" tabindex="-1" class="font-headline text-headline-sm text-light-on-surface">Tu carga</h3>
+            </div>
+
+            <div id="selected-list" class="flex flex-col gap-3"></div>
+
+            <!-- Estado vacío -->
+            <div id="empty-state" class="rounded border border-dashed border-light-outline-variant bg-light-surface-container-low p-6 text-center">
+              <p class="font-body text-body-md text-light-on-surface-variant">Agrega cursos desde la lista de la izquierda</p>
+            </div>
+
+            <!-- Controles y resumen debajo -->
+            <div class="pt-4 border-t border-light-outline-variant flex flex-col gap-4">
+              <div class="flex items-center gap-2.5">
+                <input id="chk-invicto" type="checkbox" class="w-4 h-4 rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <label for="chk-invicto" class="font-body text-body-md text-light-on-surface cursor-pointer">Fui invicto el semestre anterior</label>
+              </div>
+
+              <div aria-live="polite" class="flex flex-wrap items-baseline justify-between gap-4 p-4 rounded bg-light-surface-container-low border border-light-outline-variant">
+                <span id="summary-total" class="font-headline text-headline-md text-light-on-surface tabular-nums">Total: 0 créditos</span>
+                <span id="summary-max" class="font-title text-title-md text-light-on-surface-variant tabular-nums">Máximo: 22</span>
+              </div>
+
+              <!-- Error en rojo: excede el máximo -->
+              <div id="alert-max" role="alert" hidden class="rounded bg-status-blocked-bg border border-status-blocked px-3.5 py-2.5 flex items-center gap-2.5 text-on-status-blocked-bg">
+                <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">error</span>
+                <span data-texto class="font-label text-label-lg"></span>
+              </div>
+
+              <!-- Aviso en ámbar: por debajo del mínimo -->
+              <div id="alert-min" role="status" hidden class="rounded bg-type-especifico-bg border border-type-especifico px-3.5 py-2.5 flex items-center gap-2.5 text-on-type-especifico-bg">
+                <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">warning</span>
+                <span data-texto class="font-label text-label-lg"></span>
+              </div>
+
+              <!-- Error por curso no habilitado -->
+              <div id="alert-course" role="alert" hidden class="rounded bg-status-blocked-bg border border-status-blocked px-3.5 py-2.5 flex items-center gap-2.5 text-on-status-blocked-bg">
+                <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">lock</span>
+                <span data-texto class="font-label text-label-lg"></span>
+              </div>
+
+              <!-- Error por más de un electivo (P16): mismo estilo que los demás errores -->
+              <div id="alert-electivo" role="alert" hidden class="rounded bg-status-blocked-bg border border-status-blocked px-3.5 py-2.5 flex items-center gap-2.5 text-on-status-blocked-bg">
+                <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">error</span>
+                <span data-texto class="font-label text-label-lg"></span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>
