@@ -44,7 +44,7 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | Versión de Node | v24.18.0 |
 | `compatibility_date` usada | 2026-12-06 (back y front) |
 | Iteraciones PBKDF2 y tiempo medido | 100 000. Node v24.18.0: 37,1 a 40,0 ms por derivación (promedio 38,7 ms de 5). Falta la medición en el Worker desplegado (P07) |
-| Clave de sitio de Turnstile (pública) | |
+| Clave de sitio de Turnstile (pública) | 0x4AAAAAAGjlKO0-nd4wWO_V (widget `malla-sistemas-e07`, modo managed, dominio malla-front-e07.jorsh-salvatierra-27.workers.dev) |
 
 ## Bitácora
 
@@ -58,6 +58,22 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-07 · Tarea 5.3 del Sprint 3 · HU17, HU18, HU19
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** npm test (back 101/101, front 85/85); MCP `cloudflare` `execute` (procedimiento B: PUT workers/scripts/malla-api-e07 con 34 módulos y keep_bindings ["secret_text"], POST subdomain enabled:false); `curl -i` contra la URL del front
+- **Resultado:** SHA-256 de los 34 módulos igual al local. Bindings: DB (UUID de D1) y TURNSTILE_SECRET; subdominio enabled:false, previews_enabled:false; compatibility_date 2026-12-06. GET /api/progreso sin cookie → 401 no_autenticado. GET /api/me sin cookie → 401. POST /api/login con un correo prueba- inexistente → 401 "Correo o contraseña incorrectos" en 0,74 s de ida y vuelta, sin error 1102 (incluye la derivación PBKDF2 simulada). POST /api/progreso/IS-281 → 405 Allow: DELETE, PUT. /api/cursos → 62 cursos.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** falta la medición con una cuenta real (registro y login) en la tarea 7.2.
+
+### 2026-12-07 · Tarea 4.1 del Sprint 3 · HU17
+
+- **Archivos:** front/public/acceso.html (clave de sitio real en lugar de la de prueba), docs/PROGRESO.md
+- **Comando:** MCP `cloudflare` `execute` (procedimiento T en una llamada: lista de widgets, POST challenges/widgets, PUT workers/scripts/malla-api-e07/secrets, GET secrets)
+- **Resultado:** 0 widgets antes; widget `malla-sistemas-e07` creado en modo managed para malla-front-e07.jorsh-salvatierra-27.workers.dev; clave de sitio 0x4AAAAAAGjlKO0-nd4wWO_V. Lista de secretos del back: TURNSTILE_SECRET (secret_text), solo el nombre.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** el secreto no salió de la llamada. Guardar el secreto genera una versión del back con el código anterior; el despliegue de la 5.3 la reemplaza.
 
 ### 2026-12-07 · Tarea 1.2 del Sprint 3 · HU17, HU19
 
