@@ -1,7 +1,7 @@
 // Líneas de prerrequisitos (HU03): geometría pura y aristas desde los datos de la API.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aristasDe, calcularRuta } from '../public/js/ui/lineas-svg.js';
+import { aristasDe, calcularRuta, estiloArista } from '../public/js/ui/lineas-svg.js';
 
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
 
@@ -28,4 +28,33 @@ test('aristasDe sale de los prerrequisitos de cada curso', () => {
     { desde: 'IS-181', hacia: 'IS-381' },
     { desde: 'IS-283', hacia: 'IS-381' },
   ]);
+});
+
+// HU21 y HU22: estilo de cada arista según las consecuencias a la vista.
+const VERDES_IS182 = {
+  seHabilitan: ['IS-281'],
+  aristas: [{ desde: 'IS-182', hacia: 'IS-281' }, { desde: 'IS-281', hacia: 'IS-282' }],
+};
+const ROJAS_IS482 = [{ desde: 'IS-482', hacia: 'IS-581' }, { desde: 'IS-581', hacia: 'IS-582' }];
+
+test('estiloArista: hacia un curso que se habilita es habilita; hacia un camino abierto, camino', () => {
+  assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-281' }, { verdes: VERDES_IS182 }), 'habilita');
+  assert.equal(estiloArista({ desde: 'IS-281', hacia: 'IS-282' }, { verdes: VERDES_IS182 }), 'camino');
+  assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }, { verdes: VERDES_IS182 }), 'normal');
+});
+
+test('estiloArista: una arista roja es bloqueo', () => {
+  assert.equal(estiloArista({ desde: 'IS-581', hacia: 'IS-582' }, { rojas: ROJAS_IS482 }), 'bloqueo');
+});
+
+test('estiloArista: el rojo gana sobre el verde y el verde sobre la cadena', () => {
+  const arista = { desde: 'IS-182', hacia: 'IS-281' };
+  assert.equal(estiloArista(arista, { verdes: VERDES_IS182, rojas: [arista] }, new Set(['IS-182', 'IS-281'])), 'bloqueo');
+  assert.equal(estiloArista(arista, { verdes: VERDES_IS182 }, new Set(['IS-182', 'IS-281'])), 'habilita');
+});
+
+test('estiloArista: sin consecuencias sigue la cadena del curso seleccionado', () => {
+  assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-281' }, {}, new Set(['IS-182', 'IS-281'])), 'cadena');
+  assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }, {}, new Set(['IS-182', 'IS-281'])), 'atenuado');
+  assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }), 'normal');
 });

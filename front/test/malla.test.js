@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparPorSemestre, escaparHtml, textoMinimoCreditos } from '../public/js/ui/malla.js';
+import { agruparPorSemestre, escaparHtml, situacionVisual, textoBloqueadoPor, textoMinimoCreditos } from '../public/js/ui/malla.js';
 
 const curso = (codigo, semestre, creditos) => ({ codigo, semestre, creditos, prerrequisitos: [] });
 
@@ -61,4 +61,54 @@ test('textoAvisoDesmarcar en singular', () => {
 test('textoAvisoDesmarcar en plural, con "e" antes de un código que empieza por I', () => {
   assert.equal(textoAvisoDesmarcar(['IS-281', 'IS-282']), 'Se desmarcarán IS-281 e IS-282 porque dejan de cumplir sus requisitos');
   assert.equal(textoAvisoDesmarcar(['IS-380', 'IS-386', 'MA-281']), 'Se desmarcarán IS-380, IS-386 y MA-281 porque dejan de cumplir sus requisitos');
+});
+
+// HU21 y HU22: prioridad de estilos y textos de cada tarjeta (design D5).
+const bloqueadoPorIS581 = { situacion: 'bloqueado', desaprobado: false, motivos: [{ tipo: 'prerrequisito', curso: 'IS-581' }] };
+
+test('textoBloqueadoPor con uno y con dos cursos', () => {
+  assert.equal(textoBloqueadoPor(['IS-482']), 'Bloqueado por IS-482');
+  assert.equal(textoBloqueadoPor(['IS-481', 'IS-482']), 'Bloqueado por IS-481, IS-482');
+});
+
+test('un dependiente de un desaprobado muestra "Bloqueado por" en rojo y no sus motivos', () => {
+  const visual = situacionVisual({ evaluacion: bloqueadoPorIS581, bloqueadoPor: ['IS-482'] });
+  assert.equal(visual.estilo, 'rojo');
+  assert.deepEqual(visual.lineas, [['lock', 'Bloqueado por IS-482']]);
+});
+
+test('se habilita, con "Alcanzaste N créditos" si se abrió por créditos', () => {
+  const habilitado = { situacion: 'habilitado', desaprobado: false, motivos: [] };
+  assert.deepEqual(situacionVisual({ evaluacion: habilitado, verde: 'habilita', origenVerde: 'IS-182' }).lineas, [['lock_open', 'Se habilita']]);
+  const visual = situacionVisual({ evaluacion: habilitado, verde: 'habilita', origenVerde: 'IS-181', alcanzaste: 64 });
+  assert.equal(visual.estilo, 'habilita');
+  assert.deepEqual(visual.lineas, [['lock_open', 'Se habilita'], ['lock_open', 'Alcanzaste 64 créditos']]);
+  assert.equal(visual.lector, 'Se habilita al aprobar IS-181.');
+});
+
+test('camino abierto conserva los motivos de bloqueo', () => {
+  const visual = situacionVisual({ evaluacion: { situacion: 'bloqueado', desaprobado: false, motivos: [{ tipo: 'prerrequisito', curso: 'IS-281' }] }, verde: 'camino', origenVerde: 'IS-182' });
+  assert.equal(visual.estilo, 'camino');
+  assert.deepEqual(visual.lineas, [['lock_open', 'Camino abierto'], ['lock', 'Falta IS-281']]);
+});
+
+test('prioridad: simulación sobre aprobado, aprobado sobre rojo real, rojo sobre verde, verde sobre desaprobado', () => {
+  const aprobado = { situacion: 'aprobado', desaprobado: false, motivos: [] };
+  assert.equal(situacionVisual({ evaluacion: aprobado, simuladoPor: 'IS-482' }).estilo, 'rojo');
+  assert.equal(situacionVisual({ evaluacion: aprobado, bloqueadoPor: ['IS-482'] }).estilo, 'aprobado');
+  assert.equal(situacionVisual({ evaluacion: bloqueadoPorIS581, bloqueadoPor: ['IS-482'], verde: 'camino' }).estilo, 'rojo');
+  const desaprobado = { situacion: 'habilitado', desaprobado: true, motivos: [] };
+  assert.equal(situacionVisual({ evaluacion: desaprobado, verde: 'camino' }).estilo, 'camino');
+  assert.equal(situacionVisual({ evaluacion: desaprobado }).estilo, 'desaprobado');
+});
+
+test('sin consecuencias: bloqueado con motivos y normal sin líneas', () => {
+  assert.deepEqual(situacionVisual({ evaluacion: bloqueadoPorIS581 }), { estilo: 'bloqueado', lineas: [['lock', 'Falta IS-581']], lector: '' });
+  assert.deepEqual(situacionVisual({ evaluacion: { situacion: 'habilitado', desaprobado: false, motivos: [] } }), { estilo: 'normal', lineas: [], lector: '' });
+});
+
+test('la simulación muestra "Bloqueado por" con el aviso de simulación para el lector', () => {
+  const visual = situacionVisual({ evaluacion: bloqueadoPorIS581, simuladoPor: 'IS-482' });
+  assert.deepEqual(visual.lineas, [['lock', 'Bloqueado por IS-482']]);
+  assert.equal(visual.lector, 'Simulación: Bloqueado por IS-482.');
 });

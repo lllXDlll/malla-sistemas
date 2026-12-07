@@ -1,5 +1,6 @@
 // Panel de detalle de un curso (HU02). Se abre al hacer clic en una tarjeta y se cierra con Esc o Cerrar;
 // al cerrar, el foco vuelve a la tarjeta que lo abrió y se avisa con alCerrar (HU03 quita la selección).
+// "Simular desaprobado" (HU22) avisa con alSimular(codigo); el panel no calcula ni guarda nada.
 import { escaparHtml, textoMinimoCreditos, tipoDe } from './malla.js';
 
 function chips(codigos, vacio, clases) {
@@ -46,12 +47,14 @@ function contenidoCurso({ curso, desbloquea }) {
     </div>`;
 }
 
-export function crearPanelDetalle({ documento = document, catalogo, alCerrar = () => {} }) {
+export function crearPanelDetalle({ documento = document, catalogo, alCerrar = () => {}, alSimular = () => {} }) {
   const panel = documento.getElementById('panel-detalle');
   const fondo = documento.getElementById('panel-fondo');
   const cuerpo = documento.getElementById('panel-detalle-cuerpo');
   const botonesCerrar = [...documento.querySelectorAll('[data-cerrar-panel]')];
+  const botonSimular = documento.querySelector('[data-simular]');
   let origen = null;
+  let codigoAbierto = null;
   let peticion = 0;
 
   function cerrar() {
@@ -59,6 +62,7 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
     panel.hidden = true;
     fondo.hidden = true;
     peticion += 1;
+    codigoAbierto = null;
     alCerrar();
     if (origen?.isConnected) origen.focus();
     origen = null;
@@ -66,6 +70,8 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
 
   async function abrir(codigo, tarjeta) {
     origen = tarjeta;
+    codigoAbierto = codigo;
+    if (botonSimular) botonSimular.setAttribute('aria-label', `Simular que ${codigo} se desaprueba, sin guardar`);
     const actual = ++peticion;
     cuerpo.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant" role="status">Cargando el curso…</p>';
     panel.setAttribute('aria-label', `Detalle del curso ${codigo}`);
@@ -83,10 +89,13 @@ export function crearPanelDetalle({ documento = document, catalogo, alCerrar = (
   }
 
   for (const boton of botonesCerrar) boton.addEventListener('click', cerrar);
+  botonSimular?.addEventListener('click', () => {
+    if (codigoAbierto) alSimular(codigoAbierto);
+  });
   fondo.addEventListener('click', cerrar);
   documento.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape') cerrar();
   });
 
-  return { abrir, cerrar };
+  return { abrir, cerrar, estaAbierto: () => !panel.hidden };
 }

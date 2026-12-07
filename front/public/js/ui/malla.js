@@ -2,7 +2,8 @@
 // de estado, los motivos de bloqueo y el botón por semestre (HU05, HU09) y el resaltado de la cadena (HU03).
 // Se dibuja una vez con mostrar(cursos) y luego se actualiza en el lugar con actualizar(modelo),
 // para no perder el foco ni los bloques abiertos. Cada curso tiene dos tarjetas (escritorio y móvil).
-// Las funciones exportadas sin DOM se prueban con node --test.
+// HU21 y HU22: verde al aprobar, rojo mientras un curso está desaprobado y rojo de una simulación
+// (prioridad en situacionVisual). Las funciones exportadas sin DOM se prueban con node --test.
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -26,6 +27,9 @@ const ESTILOS = {
   aprobado: { tarjeta: 'bg-light-surface-container-lowest border-light-primary', texto: 'text-light-primary' },
   desaprobado: { tarjeta: 'bg-status-retake-bg border-status-retake', texto: 'text-on-status-retake-bg' },
   bloqueado: { tarjeta: 'bg-status-locked-bg border-light-outline-variant', texto: 'text-on-status-locked-bg' },
+  rojo: { tarjeta: 'bg-status-blocked-bg border-status-blocked', texto: 'text-on-status-blocked-bg' },
+  habilita: { tarjeta: 'bg-status-available-bg border-status-available', texto: 'text-on-status-available-bg' },
+  camino: { tarjeta: 'bg-status-open-path-bg border-status-open-path', texto: 'text-on-status-open-path-bg' },
 };
 
 const RESALTES = {
@@ -199,16 +203,41 @@ function clasesBotonEstado(valor, activo, deshabilitado) {
   return 'bg-light-surface-container text-light-on-surface';
 }
 
-function lineaSituacion(icono, texto) {
-  return `<span class="flex items-start gap-1"><span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">${icono}</span><span class="font-label text-label-sm leading-tight">${escaparHtml(texto)}</span></span>`;
+// HU22: "Bloqueado por IS-482" o "Bloqueado por IS-481, IS-482".
+export function textoBloqueadoPor(codigos) {
+  return `Bloqueado por ${codigos.join(', ')}`;
 }
 
-function estiloDe(evaluacion) {
-  if (!evaluacion) return 'normal';
-  if (evaluacion.situacion === 'aprobado') return 'aprobado';
-  if (evaluacion.desaprobado) return 'desaprobado';
-  if (evaluacion.situacion === 'bloqueado') return 'bloqueado';
-  return 'normal';
+// Estilo, líneas del pie ([ícono, texto]) y texto para lectores de pantalla de una tarjeta.
+// Prioridad (design D5): rojo de la simulación, aprobado, rojo real, se habilita, camino abierto,
+// desaprobado, bloqueado y normal.
+//   evaluacion: de evaluarMalla; bloqueadoPor: lista de desaprobados que lo bloquean (o vacía);
+//   simuladoPor: código simulado si el curso está en su bloqueo; verde: 'habilita' | 'camino' | null;
+//   origenVerde: curso aprobado; alcanzaste: créditos si se habilitó por créditos (o null).
+export function situacionVisual({ evaluacion, bloqueadoPor = [], simuladoPor = null, verde = null, origenVerde = null, alcanzaste = null }) {
+  const motivos = evaluacion?.situacion === 'bloqueado' ? evaluacion.motivos.map((m) => ['lock', textoMotivo(m)]) : [];
+  if (simuladoPor) {
+    return { estilo: 'rojo', lineas: [['lock', textoBloqueadoPor([simuladoPor])]], lector: `Simulación: ${textoBloqueadoPor([simuladoPor])}.` };
+  }
+  if (evaluacion?.situacion === 'aprobado') return { estilo: 'aprobado', lineas: [['check_circle', 'Aprobado']], lector: '' };
+  if (bloqueadoPor.length > 0) {
+    return { estilo: 'rojo', lineas: [['lock', textoBloqueadoPor(bloqueadoPor)]], lector: `${textoBloqueadoPor(bloqueadoPor)}.` };
+  }
+  if (verde === 'habilita') {
+    const lineas = [['lock_open', 'Se habilita']];
+    if (alcanzaste !== null) lineas.push(['lock_open', `Alcanzaste ${alcanzaste} créditos`]);
+    return { estilo: 'habilita', lineas, lector: `Se habilita al aprobar ${origenVerde}.` };
+  }
+  if (verde === 'camino') {
+    return { estilo: 'camino', lineas: [['lock_open', 'Camino abierto'], ...motivos], lector: `Camino abierto desde ${origenVerde}.` };
+  }
+  if (evaluacion?.desaprobado) return { estilo: 'desaprobado', lineas: [['replay', 'Volver a llevar']], lector: '' };
+  if (motivos.length > 0) return { estilo: 'bloqueado', lineas: motivos, lector: '' };
+  return { estilo: 'normal', lineas: [], lector: '' };
+}
+
+function lineaSituacion(icono, texto) {
+  return `<span class="flex items-start gap-1"><span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">${icono}</span><span class="font-label text-label-sm leading-tight">${escaparHtml(texto)}</span></span>`;
 }
 
 export function crearVistaMalla({ documento = document, alSeleccionar, alCambiarEstado = () => {}, alAprobarSemestre = () => {} }) {
@@ -224,6 +253,8 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
   let modeloActual = null;
   let resaltes = new Map();
   let seleccionado = null;
+  // Consecuencias pasajeras (HU21, HU22): { verdes: caminos + origen + creditos, simulacion: { codigo, bloqueados } }.
+  let consecuencias = {};
 
   botonReintentar.addEventListener('click', () => alReintentar());
 
@@ -262,7 +293,16 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
     const curso = indice.get(codigo);
     const evaluacion = modeloActual?.evaluaciones[codigo];
     const estado = modeloActual?.estados[codigo] ?? 'pendiente';
-    const estilo = estiloDe(evaluacion);
+    const verdes = consecuencias.verdes;
+    const visual = situacionVisual({
+      evaluacion,
+      bloqueadoPor: modeloActual?.bloqueadosPor?.[codigo] ?? [],
+      simuladoPor: consecuencias.simulacion?.bloqueados.includes(codigo) ? consecuencias.simulacion.codigo : null,
+      verde: verdes?.seHabilitan.includes(codigo) ? 'habilita' : verdes?.caminoAbierto.includes(codigo) ? 'camino' : null,
+      origenVerde: verdes?.origen ?? null,
+      alcanzaste: verdes?.porCreditos.includes(codigo) ? verdes.creditos : null,
+    });
+    const estilo = visual.estilo;
     const resalte = resaltes.get(codigo) ?? 'ninguno';
     const bloqueado = evaluacion?.situacion === 'bloqueado';
 
@@ -278,19 +318,18 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
       boton.className = `py-1 font-label text-label-sm transition-colors duration-state-change ${clasesBotonEstado(boton.dataset.estado, activo, bloqueado)}`;
     }
 
+    tarjeta.dataset.consecuencia = ['rojo', 'habilita', 'camino'].includes(estilo) ? estilo : 'ninguna';
     const pie = tarjeta.querySelector('[data-situacion-texto]');
-    let lineas = '';
-    if (estilo === 'aprobado') lineas = lineaSituacion('check_circle', 'Aprobado');
-    else if (estilo === 'desaprobado') lineas = lineaSituacion('replay', 'Volver a llevar');
-    else if (estilo === 'bloqueado') lineas = evaluacion.motivos.map((motivo) => lineaSituacion('lock', textoMotivo(motivo))).join('');
+    const lineas = visual.lineas.map(([icono, texto]) => lineaSituacion(icono, texto)).join('');
     pie.className = `flex flex-col gap-0.5 ${ESTILOS[estilo].texto}`;
     pie.innerHTML = lineas;
     pie.hidden = lineas === '';
 
     const textoResalte = tarjeta.querySelector('[data-resalte-texto]');
-    textoResalte.textContent = resalte === 'seleccionado'
+    const textoCadena = resalte === 'seleccionado'
       ? 'Curso seleccionado.'
       : resalte === 'cadena' ? `En la cadena de ${seleccionado}.` : '';
+    textoResalte.textContent = [textoCadena, visual.lector].filter(Boolean).join(' ');
   }
 
   function pintarTodo() {
@@ -335,6 +374,16 @@ export function crearVistaMalla({ documento = document, alSeleccionar, alCambiar
     quitarResaltado() {
       seleccionado = null;
       resaltes = new Map();
+      pintarTodo();
+    },
+    // verdes: { seHabilitan, caminoAbierto, porCreditos, origen, creditos } o null;
+    // simulacion: { codigo, bloqueados } o null.
+    mostrarConsecuencias({ verdes = null, simulacion = null } = {}) {
+      consecuencias = { verdes, simulacion };
+      pintarTodo();
+    },
+    quitarConsecuencias() {
+      consecuencias = {};
       pintarTodo();
     },
   };

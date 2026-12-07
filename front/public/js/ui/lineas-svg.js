@@ -1,6 +1,8 @@
 // Líneas de prerrequisitos de la malla de escritorio (HU03). Se calculan desde `prerrequisitos`
 // (GET /api/cursos), nunca a mano, y se redibujan cuando cambia el tamaño de la malla o de la ventana.
-// En móvil no hay líneas. calcularRuta y aristasDe son puras y se prueban con node --test.
+// En móvil no hay líneas. calcularRuta, aristasDe y estiloArista son puras y se prueban con node --test.
+// HU21 y HU22: con consecuencias a la vista, las líneas se pintan en verde (se habilita o camino abierto)
+// o en rojo discontinuo (bloqueado por un desaprobado o por una simulación). Colores de tailwind-config.js.
 
 const SVG = 'http://www.w3.org/2000/svg';
 const CURVA_MINIMA = 40;
@@ -9,7 +11,23 @@ const ESTILO = {
   normal: { stroke: '#94A3B8', width: '1.5', opacity: '0.7' },
   cadena: { stroke: '#0037B0', width: '2.5', opacity: '1' },
   atenuado: { stroke: '#94A3B8', width: '1.5', opacity: '0.12' },
+  habilita: { stroke: '#15803D', width: '3', opacity: '1' },
+  camino: { stroke: '#047857', width: '1.5', opacity: '1' },
+  bloqueo: { stroke: '#B91C1C', width: '2', opacity: '1', dash: '6 4' },
 };
+
+const clave = (arista) => `${arista.desde}>${arista.hacia}`;
+
+// Estilo de una arista. Prioridad: rojo, verde, cadena del curso seleccionado y normal.
+// consecuencias: { verdes: { seHabilitan, aristas } | null, rojas: [aristas] }; enCadena: Set o null.
+export function estiloArista(arista, { verdes = null, rojas = [] } = {}, enCadena = null) {
+  if (rojas.some((roja) => clave(roja) === clave(arista))) return 'bloqueo';
+  if (verdes?.aristas.some((verde) => clave(verde) === clave(arista))) {
+    return verdes.seHabilitan.includes(arista.hacia) ? 'habilita' : 'camino';
+  }
+  if (!enCadena) return 'normal';
+  return enCadena.has(arista.desde) && enCadena.has(arista.hacia) ? 'cadena' : 'atenuado';
+}
 
 const redondear = (n) => Math.round(n * 10) / 10;
 
@@ -33,34 +51,34 @@ export function crearLineas({ documento = document, ventana = window } = {}) {
   const columnas = documento.getElementById('columnas-escritorio');
   let aristas = [];
   let enCadena = null; // Set de códigos resaltados (seleccionado + antecesores + dependientes) o null.
+  let consecuencias = {};
   let pendiente = false;
 
-  function estiloDe(arista) {
-    if (!enCadena) return ESTILO.normal;
-    return enCadena.has(arista.desde) && enCadena.has(arista.hacia) ? ESTILO.cadena : ESTILO.atenuado;
-  }
+  const ENCIMA = new Set(['cadena', 'camino', 'habilita', 'bloqueo']);
 
   function redibujar() {
     svg.replaceChildren();
     if (aristas.length === 0 || columnas.offsetParent === null) return; // Móvil: sin líneas.
     const marco = contenedor.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${redondear(marco.width)} ${redondear(marco.height)}`);
-    // Las líneas de la cadena se dibujan al final para quedar encima.
-    const ordenadas = [...aristas].sort((a, b) => (estiloDe(a) === ESTILO.cadena) - (estiloDe(b) === ESTILO.cadena));
-    for (const arista of ordenadas) {
+    // Las líneas resaltadas o coloreadas se dibujan al final para quedar encima.
+    const conEstilo = aristas.map((arista) => ({ arista, nombre: estiloArista(arista, consecuencias, enCadena) }));
+    conEstilo.sort((a, b) => ENCIMA.has(a.nombre) - ENCIMA.has(b.nombre));
+    for (const { arista, nombre } of conEstilo) {
       const origen = columnas.querySelector(`[data-curso="${arista.desde}"]`);
       const destino = columnas.querySelector(`[data-curso="${arista.hacia}"]`);
       if (!origen || !destino) continue;
-      const estilo = estiloDe(arista);
+      const estilo = ESTILO[nombre];
       const ruta = documento.createElementNS(SVG, 'path');
       ruta.setAttribute('d', calcularRuta(origen.getBoundingClientRect(), destino.getBoundingClientRect(), marco));
       ruta.setAttribute('fill', 'none');
       ruta.setAttribute('stroke', estilo.stroke);
       ruta.setAttribute('stroke-width', estilo.width);
       ruta.setAttribute('stroke-opacity', estilo.opacity);
+      if (estilo.dash) ruta.setAttribute('stroke-dasharray', estilo.dash);
       ruta.dataset.desde = arista.desde;
       ruta.dataset.hacia = arista.hacia;
-      ruta.dataset.resalte = estilo === ESTILO.cadena ? 'cadena' : estilo === ESTILO.atenuado ? 'atenuado' : 'ninguno';
+      ruta.dataset.resalte = nombre === 'normal' ? 'ninguno' : nombre;
       svg.appendChild(ruta);
     }
   }
@@ -89,6 +107,15 @@ export function crearLineas({ documento = document, ventana = window } = {}) {
     },
     quitarResaltado() {
       enCadena = null;
+      programar();
+    },
+    // { verdes: caminos de caminosAlAprobar o null, rojas: aristas bloqueadas (reales y simuladas) }.
+    mostrarConsecuencias(nuevas) {
+      consecuencias = nuevas ?? {};
+      programar();
+    },
+    quitarConsecuencias() {
+      consecuencias = {};
       programar();
     },
   };

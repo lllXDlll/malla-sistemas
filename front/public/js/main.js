@@ -1,17 +1,20 @@
 // Raíz de composición del navegador.
 // Sprint 2: catálogo, malla, detalle, avance del invitado y cadena.
 // Sprint 3: sesión (GET /api/me elige el avance de la cuenta o el del invitado) y aviso si un guardado falla.
+// Sprint 4: verde al aprobar (HU21), rojo y aviso al desaprobar, simulación desde el detalle y "Limpiar" (HU22).
 import { crearApiCliente } from './infraestructura/api-cliente.js';
 import { crearCatalogoApi } from './infraestructura/catalogo-api.js';
 import { crearCuentasApi } from './infraestructura/cuentas-api.js';
 import { crearProgresoLocal } from './infraestructura/progreso-local.js';
 import { crearProgresoRemoto } from './infraestructura/progreso-remoto.js';
 import { crearMarcadorEstado } from './aplicacion/marcar-estado.js';
+import { simularDesaprobado } from './aplicacion/simular-desaprobado.js';
 import { antecesores, dependientes } from './dominio/caminos.js';
 import { crearAvisoDesmarcar, crearVistaMalla } from './ui/malla.js';
 import { crearPanelDetalle } from './ui/detalle.js';
 import { crearLineas } from './ui/lineas-svg.js';
 import { crearAvisoGuardado, crearBarraSesion } from './ui/sesion.js';
+import { crearAvisoBloqueo } from './ui/consecuencias.js';
 
 const cliente = crearApiCliente();
 const catalogo = crearCatalogoApi(cliente);
@@ -21,13 +24,44 @@ const aviso = crearAvisoDesmarcar();
 const avisoGuardado = crearAvisoGuardado();
 let cursos = [];
 let marcador = null;
+// Consecuencias pasajeras: el verde del último curso aprobado y la simulación del detalle.
+let verdes = null;
+let simulacion = null;
+
+const avisoBloqueo = crearAvisoBloqueo({
+  alCerrar: ({ simulacion: eraSimulacion }) => {
+    if (eraSimulacion) terminarSimulacion();
+  },
+});
 
 // Sin respuesta de /api/me (por ejemplo, sin red) se sigue como invitado: la malla siempre se puede usar.
 const sesion = cuentas.usuarioActual().catch(() => null);
 
+// Pinta el verde, la simulación y el rojo real (que sale del modelo) en las tarjetas y en las líneas.
+function pintarConsecuencias(modelo) {
+  vista.mostrarConsecuencias({ verdes, simulacion });
+  const rojas = new Map([...(modelo?.aristasRojas ?? []), ...(simulacion?.aristas ?? [])].map((a) => [`${a.desde}>${a.hacia}`, a]));
+  lineas.mostrarConsecuencias({ verdes, rojas: [...rojas.values()] });
+}
+
 function mostrarModelo(modelo) {
   vista.actualizar(modelo);
+  pintarConsecuencias(modelo);
   lineas.redibujar(); // Los motivos cambian la altura de las tarjetas.
+}
+
+function terminarSimulacion() {
+  if (!simulacion) return;
+  simulacion = null;
+  if (avisoBloqueo.esSimulacion) avisoBloqueo.ocultar();
+  pintarConsecuencias(marcador?.modelo());
+}
+
+// Antes de cualquier cambio de estado: se van el verde, la simulación y el aviso anterior.
+function limpiarConsecuencias() {
+  verdes = null;
+  simulacion = null;
+  avisoBloqueo.ocultar();
 }
 
 // Los cambios se guardan uno tras otro: el siguiente parte del estado ya guardado (o ya revertido).
@@ -38,16 +72,20 @@ function enCola(tarea) {
   return resultado;
 }
 
-// HU19: la pantalla cambia enseguida; si guardar falla, vuelve al estado anterior y se avisa.
+// HU19: la pantalla cambia enseguida; si guardar falla, vuelve al estado anterior, se quita el verde
+// y se avisa. Devuelve true si se guardó.
 async function guardar(cambio) {
   const guardando = cambio();
   mostrarModelo(marcador.modelo());
   try {
     mostrarModelo(await guardando);
     avisoGuardado.ocultar();
+    return true;
   } catch (error) {
+    verdes = null;
     mostrarModelo(marcador.modelo());
     avisoGuardado.mostrar(error);
+    return false;
   }
 }
 
@@ -62,17 +100,39 @@ function cambiarEstado(codigo, estado, boton) {
         return;
       }
     }
-    await guardar(() => marcador.confirmar(resultado));
+    limpiarConsecuencias();
+    // HU21: lo que se abre se calcula sobre los estados de antes del cambio.
+    const caminos = resultado.permitido && estado === 'aprobado' ? marcador.caminosAlAprobar(codigo) : null;
+    const guardado = await guardar(() => {
+      const confirmando = marcador.confirmar(resultado);
+      if (caminos) verdes = { ...caminos, origen: codigo, creditos: marcador.modelo().creditos };
+      return confirmando;
+    });
+    // HU22: el aviso sale solo en el momento de desaprobar, y solo si se guardó.
+    if (guardado && resultado.permitido && estado === 'desaprobado') {
+      const { bloqueados, creditos } = simularDesaprobado({ cursos, codigo });
+      avisoBloqueo.mostrar({ cantidad: bloqueados.length, creditos });
+    }
     boton?.focus();
   });
 }
 
 function aprobarSemestre(semestre) {
-  return enCola(() => guardar(() => marcador.aprobarSemestre(semestre)));
+  return enCola(() => {
+    limpiarConsecuencias(); // "Aprobar semestre" no muestra verde.
+    return guardar(() => marcador.aprobarSemestre(semestre));
+  });
 }
 
 // HU03: al seleccionar un curso se resaltan sus antecesores y dependientes.
 function seleccionar(codigo, tarjeta) {
+  // HU21: un clic en una tarjeta quita el verde; también termina la simulación del curso anterior.
+  verdes = null;
+  if (simulacion) {
+    simulacion = null;
+    if (avisoBloqueo.esSimulacion) avisoBloqueo.ocultar();
+  }
+  pintarConsecuencias(marcador?.modelo());
   const cadena = [...antecesores(cursos, codigo), ...dependientes(cursos, codigo)];
   vista.resaltar(codigo, cadena);
   lineas.resaltar([codigo, ...cadena]);
@@ -82,6 +142,24 @@ function seleccionar(codigo, tarjeta) {
 function quitarSeleccion() {
   vista.quitarResaltado();
   lineas.quitarResaltado();
+  terminarSimulacion(); // Cerrar el detalle termina la simulación.
+}
+
+// HU22: "Simular desaprobado" muestra el rojo y el aviso sin cambiar ni guardar estados.
+function simular(codigo) {
+  if (!marcador) return;
+  simulacion = simularDesaprobado({ cursos: marcador.cursos(), codigo });
+  verdes = null;
+  avisoBloqueo.mostrar({ cantidad: simulacion.bloqueados.length, creditos: simulacion.creditos, simulacion: true });
+  pintarConsecuencias(marcador.modelo());
+}
+
+// "Limpiar": quita el verde, la simulación y la selección. El rojo real se queda.
+function limpiar() {
+  panel.cerrar();
+  verdes = null;
+  terminarSimulacion();
+  pintarConsecuencias(marcador?.modelo());
 }
 
 // HU18: al cerrar sesión se recarga la página, que queda en modo invitado.
@@ -94,7 +172,8 @@ async function cerrarSesion() {
   location.reload();
 }
 
-const panel = crearPanelDetalle({ catalogo, alCerrar: quitarSeleccion });
+const panel = crearPanelDetalle({ catalogo, alCerrar: quitarSeleccion, alSimular: simular });
+document.getElementById('btn-limpiar').addEventListener('click', limpiar);
 const barra = crearBarraSesion({ alCerrarSesion: cerrarSesion });
 const vista = crearVistaMalla({
   alSeleccionar: seleccionar,
