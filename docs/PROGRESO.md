@@ -59,6 +59,14 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Tarea 1.2 del Sprint 3 · HU17, HU19
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** MCP `cloudflare` `execute` (procedimiento M: d1_migrations, 0002_cuentas.sql, 0003_progreso.sql, seed) y segunda pasada; `d1_studio` en solo lectura (tablas, d1_migrations, conteos de docs/03 sección 7)
+- **Resultado:** SHA-256 de 0002, 0003 y del seed igual al local. 1.ª ejecución: 0002 y 0003 aplicadas; el seed escribió 0 filas. 2.ª pasada: sin migraciones pendientes. Existen `usuarios`, `sesiones` y `progreso`; d1_migrations con 3 filas (0001, 0002, 0003). Catálogo sin cambios: cursos 62, prerrequisitos 33, requisitos_grado 3; por tipo especialidad/0 26-96, especialidad/1 6-18, especifico/0 20-71, general/0 10-35.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** solo se agregaron tablas e índice (`IF NOT EXISTS`); ningún DROP, DELETE ni UPDATE.
+
 ### 2026-12-06 · Tareas 3.3, 3.5 y 3.6 del Sprint 3 (sin desplegar) · HU17, HU18, HU19
 
 - **Archivos:**
