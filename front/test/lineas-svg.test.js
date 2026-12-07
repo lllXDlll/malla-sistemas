@@ -37,10 +37,24 @@ const VERDES_IS182 = {
 };
 const ROJAS_IS482 = [{ desde: 'IS-482', hacia: 'IS-581' }, { desde: 'IS-581', hacia: 'IS-582' }];
 
-test('estiloArista: hacia un curso que se habilita es habilita; hacia un camino abierto, camino', () => {
+test('estiloArista: hacia un curso que se habilita es habilita; el camino abierto no se pinta', () => {
   assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-281' }, { verdes: VERDES_IS182 }), 'habilita');
-  assert.equal(estiloArista({ desde: 'IS-281', hacia: 'IS-282' }, { verdes: VERDES_IS182 }), 'camino');
+  assert.equal(estiloArista({ desde: 'IS-281', hacia: 'IS-282' }, { verdes: VERDES_IS182 }), 'normal');
   assert.equal(estiloArista({ desde: 'MA-181', hacia: 'MA-281' }, { verdes: VERDES_IS182 }), 'normal');
+});
+
+test('estiloArista: toda arista que sale de un aprobado es aprobada, aunque llegue a un bloqueado', () => {
+  const consecuencias = { aprobados: ['IS-182'] };
+  assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-281' }, consecuencias), 'aprobada');
+  assert.equal(estiloArista({ desde: 'IS-182', hacia: 'IS-389' }, consecuencias), 'aprobada');
+  assert.equal(estiloArista({ desde: 'IS-281', hacia: 'IS-282' }, consecuencias), 'normal');
+});
+
+test('estiloArista: prioridad rojo, habilita, aprobada, cadena', () => {
+  const arista = { desde: 'IS-182', hacia: 'IS-281' };
+  assert.equal(estiloArista(arista, { rojas: [arista], aprobados: ['IS-182'] }), 'bloqueo');
+  assert.equal(estiloArista(arista, { verdes: VERDES_IS182, aprobados: ['IS-182'] }), 'habilita');
+  assert.equal(estiloArista(arista, { aprobados: ['IS-182'] }, new Set(['MA-181'])), 'aprobada');
 });
 
 test('estiloArista: una arista roja es bloqueo', () => {

@@ -86,19 +86,25 @@ test('se habilita, con "Alcanzaste N créditos" si se abrió por créditos', () 
   assert.equal(visual.lector, 'Se habilita al aprobar IS-181.');
 });
 
-test('camino abierto conserva los motivos de bloqueo', () => {
-  const visual = situacionVisual({ evaluacion: { situacion: 'bloqueado', desaprobado: false, motivos: [{ tipo: 'prerrequisito', curso: 'IS-281' }] }, verde: 'camino', origenVerde: 'IS-182' });
-  assert.equal(visual.estilo, 'camino');
-  assert.deepEqual(visual.lineas, [['lock_open', 'Camino abierto'], ['lock', 'Falta IS-281']]);
+test('un aprobado se ve en verde fijo con "Aprobado", con o sin verde pasajero', () => {
+  const aprobado = { situacion: 'aprobado', desaprobado: false, motivos: [] };
+  assert.deepEqual(situacionVisual({ evaluacion: aprobado }), { estilo: 'aprobado', lineas: [['check_circle', 'Aprobado']], lector: '' });
+  assert.equal(situacionVisual({ evaluacion: aprobado, verde: 'habilita' }).estilo, 'aprobado');
+});
+
+test('un curso bloqueado fuera de seHabilitan no se pinta: conserva sus motivos', () => {
+  const visual = situacionVisual({ evaluacion: { situacion: 'bloqueado', desaprobado: false, motivos: [{ tipo: 'prerrequisito', curso: 'IS-281' }] }, verde: null, origenVerde: 'IS-182' });
+  assert.equal(visual.estilo, 'bloqueado');
+  assert.deepEqual(visual.lineas, [['lock', 'Falta IS-281']]);
 });
 
 test('prioridad: simulación sobre aprobado, aprobado sobre rojo real, rojo sobre verde, verde sobre desaprobado', () => {
   const aprobado = { situacion: 'aprobado', desaprobado: false, motivos: [] };
   assert.equal(situacionVisual({ evaluacion: aprobado, simuladoPor: 'IS-482' }).estilo, 'rojo');
   assert.equal(situacionVisual({ evaluacion: aprobado, bloqueadoPor: ['IS-482'] }).estilo, 'aprobado');
-  assert.equal(situacionVisual({ evaluacion: bloqueadoPorIS581, bloqueadoPor: ['IS-482'], verde: 'camino' }).estilo, 'rojo');
+  assert.equal(situacionVisual({ evaluacion: bloqueadoPorIS581, bloqueadoPor: ['IS-482'], verde: 'habilita' }).estilo, 'rojo');
   const desaprobado = { situacion: 'habilitado', desaprobado: true, motivos: [] };
-  assert.equal(situacionVisual({ evaluacion: desaprobado, verde: 'camino' }).estilo, 'camino');
+  assert.equal(situacionVisual({ evaluacion: desaprobado, verde: 'habilita' }).estilo, 'habilita');
   assert.equal(situacionVisual({ evaluacion: desaprobado }).estilo, 'desaprobado');
 });
 

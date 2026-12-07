@@ -37,11 +37,13 @@ const avisoBloqueo = crearAvisoBloqueo({
 // Sin respuesta de /api/me (por ejemplo, sin red) se sigue como invitado: la malla siempre se puede usar.
 const sesion = cuentas.usuarioActual().catch(() => null);
 
-// Pinta el verde, la simulación y el rojo real (que sale del modelo) en las tarjetas y en las líneas.
+// Pinta el verde pasajero, la simulación, el rojo real y el verde fijo de los aprobados (estos dos salen
+// del modelo) en las tarjetas y en las líneas.
 function pintarConsecuencias(modelo) {
   vista.mostrarConsecuencias({ verdes, simulacion });
   const rojas = new Map([...(modelo?.aristasRojas ?? []), ...(simulacion?.aristas ?? [])].map((a) => [`${a.desde}>${a.hacia}`, a]));
-  lineas.mostrarConsecuencias({ verdes, rojas: [...rojas.values()] });
+  const aprobados = Object.keys(modelo?.estados ?? {}).filter((codigo) => modelo.estados[codigo] === 'aprobado');
+  lineas.mostrarConsecuencias({ verdes, rojas: [...rojas.values()], aprobados });
 }
 
 function mostrarModelo(modelo) {
@@ -126,7 +128,7 @@ function aprobarSemestre(semestre) {
 
 // HU03: al seleccionar un curso se resaltan sus antecesores y dependientes.
 function seleccionar(codigo, tarjeta) {
-  // HU21: un clic en una tarjeta quita el verde; también termina la simulación del curso anterior.
+  // HU21: un clic en una tarjeta quita el verde pasajero (el de los aprobados se queda); también termina la simulación del curso anterior.
   verdes = null;
   if (simulacion) {
     simulacion = null;
@@ -154,7 +156,7 @@ function simular(codigo) {
   pintarConsecuencias(marcador.modelo());
 }
 
-// "Limpiar": quita el verde, la simulación y la selección. El rojo real se queda.
+// "Limpiar": quita el verde pasajero, la simulación y la selección. El rojo real y el verde de los aprobados se quedan.
 function limpiar() {
   panel.cerrar();
   verdes = null;

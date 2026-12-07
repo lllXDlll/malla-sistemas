@@ -91,16 +91,16 @@
           <span class="w-4 h-3 rounded-sm border border-dashed border-light-on-surface-variant inline-block" aria-hidden="true"></span>Borde punteado = Electivo
         </span>
         <span class="font-body text-body-sm">· Marca cada curso con Pend., Apr. o Des. Haz clic en un curso para ver su detalle y su cadena.</span>
-        <!-- Botón "Limpiar" (HU21), adaptado de #btn-clear-filters de stitch/malla_curricular: quita el verde,
-             la simulación y la selección. No cambia estados. -->
+        <!-- Botón "Limpiar" (HU21), adaptado de #btn-clear-filters de stitch/malla_curricular: quita el verde
+             pasajero, la simulación y la selección. No cambia estados ni quita el verde de los aprobados. -->
         <button id="btn-limpiar" type="button" class="ml-auto inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
           <span>Limpiar</span>
         </button>
       </div>
       <!-- Leyenda compacta de estados (stitch/malla_curricular): cada estado con ícono y texto. -->
       <div class="max-w-[1960px] mx-auto flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-2 mt-2 border-t border-light-outline-variant text-light-on-surface-variant">
+        <span class="inline-flex items-center gap-1 font-body text-body-sm text-status-open-path"><span class="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>Aprobado</span>
         <span class="inline-flex items-center gap-1 font-body text-body-sm text-status-available"><span class="material-symbols-outlined text-base" aria-hidden="true">lock_open</span>Se habilita</span>
-        <span class="inline-flex items-center gap-1 font-body text-body-sm text-status-open-path"><span class="material-symbols-outlined text-base" aria-hidden="true">lock_open</span>Camino abierto</span>
         <span class="inline-flex items-center gap-1 font-body text-body-sm text-status-blocked"><span class="material-symbols-outlined text-base" aria-hidden="true">lock</span>Bloqueado por…</span>
         <span class="inline-flex items-center gap-1 font-body text-body-sm text-status-retake"><span class="material-symbols-outlined text-base" aria-hidden="true">replay</span>Volver a llevar</span>
       </div>
