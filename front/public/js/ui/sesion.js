@@ -10,7 +10,9 @@ export function avisoDeGuardado(error) {
     : { texto: MENSAJE_GUARDADO_FALLIDO, enlaceAcceso: false };
 }
 
-export function crearBarraSesion({ documento = document, alCerrarSesion }) {
+// recuerdo (infraestructura/sesion-local.js) guarda el estado para que la próxima página lo pinte desde el
+// primer cuadro; <html data-sesion> lo usa css/tema.css antes de que este módulo quite `hidden`.
+export function crearBarraSesion({ documento = document, alCerrarSesion, recuerdo = null }) {
   const invitado = documento.querySelector('[data-sesion-invitado]');
   const conUsuario = documento.querySelector('[data-sesion-usuario]');
   const nombre = documento.querySelector('[data-sesion-nombre]');
@@ -29,6 +31,8 @@ export function crearBarraSesion({ documento = document, alCerrarSesion }) {
       conUsuario.hidden = !usuario;
       nombre.textContent = usuario?.nombre ?? '';
       nombre.title = usuario?.nombre ?? '';
+      documento.documentElement.dataset.sesion = usuario ? 'usuario' : 'invitado';
+      recuerdo?.guardar(usuario ?? null);
     },
   };
 }

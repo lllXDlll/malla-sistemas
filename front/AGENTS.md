@@ -21,7 +21,7 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
 - Las funciones de `dominio/` son puras: reciben datos, devuelven datos, no lanzan errores por reglas de negocio (devuelven `motivos`).
 - `infraestructura/progreso-local.js` y `infraestructura/progreso-remoto.js` exponen la misma interfaz: `listar()`, `guardar(codigo, estado)`, `quitar(codigo)`. `main.js` elige cuál usar según `GET /api/me`.
 - Todo `fetch` usa rutas relativas (`/api/cursos`), nunca la URL del back.
-- Excepción: `infraestructura/tema-inicial.js` es un script clásico (no módulo) que se carga en `<head>` antes de Tailwind para aplicar el tema sin destello. Es el único que no es módulo.
+- Excepción: `infraestructura/pintado-inicial.js` es un script clásico (no módulo) que se carga en `<head>` antes de Tailwind. Prepara `<html>` antes del primer pintado: tema (clase `dark`, `data-tema-pref`) y sesión recordada (`data-sesion`, `--sesion-nombre`). Es el único que no es módulo.
 
 ## Interacción con la malla
 
@@ -49,9 +49,21 @@ Estas reglas se suman a las del `AGENTS.md` de la raíz. Reglas de negocio exact
 - Cada pantalla debe tener estados de carga, vacío y error.
 - Usa `<label>` en todo control y textos de estado legibles por lector de pantalla.
 
+## Barra superior estable
+
+La barra superior pinta en su forma final desde el primer cuadro: nada en ella aparece ni cambia de ancho mientras carga la página.
+- Todo lo que muestra viene escrito en el HTML: título, navegación, contador, los dos bloques de sesión y el selector de tema. El JavaScript no crea elementos de la barra.
+- Sesión recordada: `infraestructura/sesion-local.js` guarda en `localStorage`, clave `malla-sistemas:sesion`, solo el nombre visible (`{"nombre": "…"}`); sin sesión borra la clave. Nunca guarda el correo ni el token.
+  - Se actualiza cada vez que responde `GET /api/me` (`ui/sesion.js`), al iniciar sesión o crear la cuenta (`acceso-main.js`) y al cerrar sesión.
+  - `pintado-inicial.js` lo pasa a `<html data-sesion>` y `--sesion-nombre`, y `css/tema.css` muestra el bloque que corresponde hasta que `ui/sesion.js` quita `hidden`.
+- El contador de créditos reserva el ancho de 3 dígitos (`min-w-[159px]`, medido con la fuente de la etiqueta).
+- `html { scrollbar-gutter: stable; }` reserva el canal de la barra de desplazamiento.
+- Si agregas algo a la barra, escríbelo en el HTML de las 4 páginas con su tamaño final; no lo insertes desde un módulo.
+
 ## Tema claro y oscuro
 
 - La preferencia es "Claro", "Oscuro" o "Sistema" (por defecto), y se elige con el selector de la barra superior (`ui/tema.js`).
+- El selector viene escrito en el HTML de las 4 páginas; `ui/tema.js` solo lo conecta. La opción activa la pinta `css/tema.css` según `<html data-tema-pref>`, no clases de Tailwind.
 - Se guarda en `localStorage` con la clave `malla-sistemas:tema` mediante `infraestructura/tema-local.js`. No va al back.
 - El tema oscuro es la clase `dark` en `<html>`.
 - Cada color semántico de `js/tailwind-config.js` lee una variable de `css/tema.css`. El archivo define cada color dos veces: el valor claro en `:root` y el oscuro en `html.dark`.

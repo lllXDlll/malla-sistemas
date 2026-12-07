@@ -14,9 +14,12 @@ import { crearBarraSesion } from './ui/sesion.js';
 import { crearVistaPlanificador } from './ui/planificador.js';
 import { crearTemaLocal } from './infraestructura/tema-local.js';
 import { montarSelectorTema } from './ui/tema.js';
+import { crearSesionLocal } from './infraestructura/sesion-local.js';
 
 // Modo oscuro: selector de tema en la barra superior (solo estilo).
 montarSelectorTema(document.querySelector('[data-selector-tema]'), { repo: crearTemaLocal() });
+// Barra superior estable: estado de sesión recordado para pintar la barra desde el primer cuadro.
+const recuerdo = crearSesionLocal();
 
 const cliente = crearApiCliente();
 const catalogo = crearCatalogoApi(cliente);
@@ -37,10 +40,11 @@ async function cerrarSesion() {
   } catch {
     // Si la sesión ya había terminado (401), igual se recarga como invitado.
   }
+  recuerdo.guardar(null);
   location.reload();
 }
 
-const barra = crearBarraSesion({ alCerrarSesion: cerrarSesion });
+const barra = crearBarraSesion({ alCerrarSesion: cerrarSesion, recuerdo });
 const vista = crearVistaPlanificador({
   alAgregar: (codigo) => { armador.agregar(codigo); pintar(); },
   alQuitar: (codigo) => { armador.quitar(codigo); pintar(); },

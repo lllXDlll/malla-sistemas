@@ -7,7 +7,7 @@
   <!-- Adaptado de stitch/malla_curricular, stitch/malla_detalle_abierto y stitch/malla_estados_de_la_p_gina.
        Sin datos de cursos: todo sale de GET /api/cursos (main.js). -->
   <link rel="stylesheet" href="/css/tema.css">
-  <script src="/js/infraestructura/tema-inicial.js"></script>
+  <script src="/js/infraestructura/pintado-inicial.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
             <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
-            <span id="contador-creditos" aria-live="polite" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
+            <span id="contador-creditos" aria-live="polite" class="inline-block min-w-[159px] font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
           </div>
           <!-- Sesión (HU18): ui/sesion.js muestra "Iniciar sesión" o el nombre y "Cerrar sesión". -->
           <a href="acceso.html" data-sesion-invitado hidden class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Iniciar sesión</a>
@@ -55,8 +55,15 @@
             <span data-sesion-nombre class="font-label text-label-lg text-light-on-surface max-w-[16ch] truncate"></span>
             <button type="button" data-cerrar-sesion class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-60">Cerrar sesión</button>
           </div>
-          <!-- Modo oscuro: ui/tema.js monta aquí el selector de tema. -->
-          <div data-selector-tema></div>
+          <!-- Selector de tema (modo oscuro), escrito aquí para que la barra salga completa desde el primer cuadro.
+               ui/tema.js lo conecta; la opción activa la marca css/tema.css según <html data-tema-pref>. -->
+          <div data-selector-tema>
+            <div role="group" aria-label="Tema" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+              <button type="button" data-tema="claro" aria-label="Claro" aria-pressed="false" title="Tema claro" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">light_mode</span><span class="hidden sm:inline">Claro</span></button>
+              <button type="button" data-tema="oscuro" aria-label="Oscuro" aria-pressed="false" title="Tema oscuro" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">dark_mode</span><span class="hidden sm:inline">Oscuro</span></button>
+              <button type="button" data-tema="sistema" aria-label="Sistema" aria-pressed="false" title="Tema sistema" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">contrast</span><span class="hidden sm:inline">Sistema</span></button>
+            </div>
+          </div>
         </div>
       </div>
     </header>

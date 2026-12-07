@@ -59,6 +59,14 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Barra superior estable (tareas 7.1 y 7.2)
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** npm test (back 112/112, front 248/248); MCP `execute` procedimiento F en 4 lotes (14 archivos cambiados, hash verificado antes de subir); comparación sha256 de los 44 archivos públicos con los locales (`curl -L`); Chrome controlado por DevTools que anota cada cuadro en que cambia la geometría de la barra (título, nav, sesión, selector de tema) y los layout-shift: sin interfaz como invitado y con nombre recordado y sesión vencida (1400 px), y en una ventana visible donde el usuario inició sesión con la cuenta de prueba (Malla, Planificador, Mi avance, Malla, cerrar sesión)
+- **Resultado:** 44/44 archivos iguales; /js/infraestructura/tema-inicial.js → 404. Antes (producción): el nav pasaba de x=653 a 534 y a 470 mientras cargaban sesión y tema, la barra crecía de 67 a 117 px de alto al aparecer la sesión y el contenido saltaba 15 px al aparecer la barra de desplazamiento. Después, invitado: nav en x=453 y barra de 67 px desde el primer cuadro en Malla, Planificador, Mi avance y de vuelta en Malla; layout-shift máximo 0,0003. Con sesión real: nav en x=719, bloque de sesión 251 px y barra de 117 px (ventana de 1009 px) iguales desde el primer cuadro en las cuatro páginas; solo cambia la visibilidad del bloque de sesión, que ya ocupaba su lugar. Cerrar sesión: la clave malla-sistemas:sesion queda en null y la barra pasa a "Iniciar sesión" sin moverse el nav. Sesión vencida con nombre recordado: la barra cambia una sola vez al responder GET /api/me (comportamiento previsto).
+- **¿Coincide con lo esperado?:** sí; falta la prueba del usuario (7.3)
+- **Notas:** el navegador guarda solo el nombre visible (nunca el correo ni el token). El inicio de sesión de la medición lo escribió el usuario en la ventana; el script solo leyó geometría.
+
 ### 2026-12-07 · Cierre del Sprint 5 (tareas 7.1 a 7.3) · HU10, HU11, HU12, HU20, HU08, HU04
 
 - **Archivos:** docs/PROGRESO.md, docs/05-HISTORIAS.md

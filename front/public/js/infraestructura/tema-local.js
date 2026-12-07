@@ -1,7 +1,7 @@
 // Preferencia de tema (modo oscuro) en localStorage: 'claro', 'oscuro' o 'sistema' (por defecto).
 // Es una preferencia de la interfaz, no avance: no va al back ni depende de la sesión.
 // Si el almacén no está disponible o falla, la preferencia vive en memoria hasta recargar.
-// js/infraestructura/tema-inicial.js lee la misma clave antes del primer pintado.
+// js/infraestructura/pintado-inicial.js lee la misma clave antes del primer pintado.
 
 export const CLAVE_TEMA = 'malla-sistemas:tema';
 export const PREFERENCIAS_TEMA = ['claro', 'oscuro', 'sistema'];

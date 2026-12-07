@@ -1,7 +1,7 @@
 /* Tema visual (claro y oscuro). Lo cargan las 4 páginas antes de Tailwind.
    Cada color semántico de js/tailwind-config.js lee una variable --c-<token> en formato "R G B".
    El nombre light-* es histórico: ahora es el color del tema activo. La clase dark en <html> la pone
-   js/infraestructura/tema-inicial.js antes del primer pintado. */
+   js/infraestructura/pintado-inicial.js antes del primer pintado. */
 :root {
   --c-type-general: 37 99 235;
   --c-on-type-general: 255 255 255;
@@ -159,3 +159,25 @@ html.dark *, html.dark ::before, html.dark ::after { --tw-ring-offset-color: rgb
 
 /* Casillas del plugin forms de Tailwind: fondo blanco fijo si no están marcadas. */
 html.dark [type='checkbox']:not(:checked) { background-color: rgb(var(--c-light-surface-container-lowest)); }
+
+/* Barra superior estable: la barra pinta en su forma final desde el primer cuadro.
+   js/infraestructura/pintado-inicial.js pone en <html> data-tema-pref, data-sesion y --sesion-nombre antes
+   del primer pintado; ui/tema.js y ui/sesion.js los mantienen al día después. */
+
+/* Opción activa del selector de tema (el selector viene escrito en el HTML). Es la única fuente del aspecto
+   activo, antes y después de cargar los módulos; los botones miden lo mismo activos o no. */
+html[data-tema-pref="claro"] [data-selector-tema] [data-tema="claro"],
+html[data-tema-pref="oscuro"] [data-selector-tema] [data-tema="oscuro"],
+html[data-tema-pref="sistema"] [data-selector-tema] [data-tema="sistema"] {
+  background-color: rgb(var(--c-light-surface-container-lowest));
+  color: rgb(var(--c-light-primary));
+}
+
+/* Zona de sesión: muestra el estado recordado hasta que GET /api/me lo confirma (ui/sesion.js quita hidden
+   y actualiza data-sesion). Le gana a [hidden] { display: none !important } de cada página por especificidad. */
+html[data-sesion="invitado"] [data-sesion-invitado][hidden],
+html[data-sesion="usuario"] [data-sesion-usuario][hidden] { display: inline-flex !important; }
+[data-sesion-nombre]:empty::before { content: var(--sesion-nombre, ""); }
+
+/* Reserva siempre el canal de la barra de desplazamiento: su aparición no corre la página 15 px. */
+html { scrollbar-gutter: stable; }

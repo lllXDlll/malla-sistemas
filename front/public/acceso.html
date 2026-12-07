@@ -6,7 +6,7 @@
   <title>Acceso — Malla Curricular EPIS</title>
   <!-- Adaptado de stitch/acceso. Pestañas, envío y Turnstile: js/acceso-main.js y js/ui/acceso.js. -->
   <link rel="stylesheet" href="/css/tema.css">
-  <script src="/js/infraestructura/tema-inicial.js"></script>
+  <script src="/js/infraestructura/pintado-inicial.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
@@ -32,8 +32,15 @@
           <a href="planificador.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Planificador</a>
           <a href="avance.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Mi avance</a>
         </nav>
-        <!-- Modo oscuro: ui/tema.js monta aquí el selector de tema. -->
-        <div data-selector-tema></div>
+        <!-- Selector de tema (modo oscuro), escrito aquí para que la barra salga completa desde el primer cuadro.
+             ui/tema.js lo conecta; la opción activa la marca css/tema.css según <html data-tema-pref>. -->
+        <div data-selector-tema>
+          <div role="group" aria-label="Tema" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+            <button type="button" data-tema="claro" aria-label="Claro" aria-pressed="false" title="Tema claro" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">light_mode</span><span class="hidden sm:inline">Claro</span></button>
+            <button type="button" data-tema="oscuro" aria-label="Oscuro" aria-pressed="false" title="Tema oscuro" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">dark_mode</span><span class="hidden sm:inline">Oscuro</span></button>
+            <button type="button" data-tema="sistema" aria-label="Sistema" aria-pressed="false" title="Tema sistema" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container"><span class="material-symbols-outlined text-base" aria-hidden="true">contrast</span><span class="hidden sm:inline">Sistema</span></button>
+          </div>
+        </div>
       </div>
     </header>
 
