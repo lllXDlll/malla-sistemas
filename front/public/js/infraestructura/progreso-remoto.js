@@ -1,5 +1,6 @@
 // Avance de la cuenta en D1 (HU19). Misma interfaz que progreso-local:
 // listar() -> { codigo: estado }, guardar(codigo, estado), quitar(codigo).
+// importar(filas) agrega a la cuenta solo los cursos que no tiene (HU20).
 // Los errores se propagan (ErrorApi) para que la aplicación revierta el cambio.
 
 export function crearProgresoRemoto(cliente) {
@@ -14,6 +15,9 @@ export function crearProgresoRemoto(cliente) {
     },
     async quitar(codigo) {
       await cliente.enviarJson('DELETE', ruta(codigo));
+    },
+    importar(filas) {
+      return cliente.enviarJson('POST', '/api/progreso/importar', { progreso: filas });
     },
   };
 }

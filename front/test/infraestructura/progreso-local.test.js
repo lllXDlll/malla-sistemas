@@ -66,3 +66,21 @@ test('sin almacén disponible, funciona en memoria', async () => {
   await progreso.guardar('IS-181', 'aprobado');
   assert.deepEqual(await progreso.listar(), { 'IS-181': 'aprobado' });
 });
+
+test('vaciar borra la clave del invitado y deja listar en {}', async () => {
+  const almacen = almacenFalso({ otra: 'x' });
+  const progreso = crearProgresoLocal({ almacen });
+  await progreso.guardar('IS-181', 'aprobado');
+  await progreso.vaciar();
+  assert.equal(almacen.datos.has(CLAVE_PROGRESO_INVITADO), false);
+  assert.equal(almacen.datos.get('otra'), 'x');
+  assert.deepEqual(await progreso.listar(), {});
+  assert.deepEqual(await crearProgresoLocal({ almacen }).listar(), {});
+});
+
+test('vaciar con el almacén roto no falla y vacía la memoria', async () => {
+  const progreso = crearProgresoLocal({ almacen: almacenRoto() });
+  await progreso.guardar('IS-181', 'aprobado');
+  await progreso.vaciar();
+  assert.deepEqual(await progreso.listar(), {});
+});

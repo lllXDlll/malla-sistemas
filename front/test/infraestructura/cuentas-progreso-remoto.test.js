@@ -77,3 +77,13 @@ test('progreso remoto: un error de la API o de red se propaga', async () => {
   await assert.rejects(con(error(401, 'no_autenticado', 'x')).guardar('IS-281', 'aprobado'), (e) => e.status === 401);
   await assert.rejects(con(() => { throw new Error('sin red'); }).guardar('IS-281', 'aprobado'), (e) => e.codigo === 'red');
 });
+
+test('progreso remoto: importar hace POST /api/progreso/importar con { progreso } y devuelve la respuesta', async () => {
+  const fetch = crearFetch({ 'POST /api/progreso/importar': json({ agregados: 1, ignorados: [] }) });
+  const progreso = crearProgresoRemoto(crearApiCliente({ fetch }));
+  const filas = [{ codigo: 'MA-181', estado: 'aprobado' }];
+  assert.deepEqual(await progreso.importar(filas), { agregados: 1, ignorados: [] });
+  assert.deepEqual(fetch.llamadas, [{ clave: 'POST /api/progreso/importar', cuerpo: { progreso: filas } }]);
+  const falla = crearProgresoRemoto(crearApiCliente({ fetch: crearFetch({ 'POST /api/progreso/importar': error(500, 'error_interno', 'x') }) }));
+  await assert.rejects(falla.importar(filas), (e) => e.status === 500);
+});

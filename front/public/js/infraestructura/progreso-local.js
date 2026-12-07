@@ -1,5 +1,5 @@
 // Progreso del invitado en localStorage (HU05, P14). Misma interfaz que progreso-remoto:
-// listar(), guardar(codigo, estado), quitar(codigo). Si el almacén no está disponible o falla
+// listar(), guardar(codigo, estado), quitar(codigo). Además vaciar(), tras subir el avance a la cuenta (HU20). Si el almacén no está disponible o falla
 // (modo privado, cuota llena), sigue funcionando en memoria y no muestra error.
 
 export const CLAVE_PROGRESO_INVITADO = 'malla-sistemas:progreso-invitado';
@@ -51,6 +51,14 @@ export function crearProgresoLocal(opciones = {}) {
     async quitar(codigo) {
       delete leer()[codigo];
       escribir();
+    },
+    async vaciar() {
+      memoria = {};
+      try {
+        almacen?.removeItem(CLAVE_PROGRESO_INVITADO);
+      } catch {
+        // Sin almacén: basta con vaciar la memoria.
+      }
     },
   };
 }

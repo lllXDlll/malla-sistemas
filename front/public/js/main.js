@@ -2,14 +2,16 @@
 // Sprint 2: catálogo, malla, detalle, avance del invitado y cadena.
 // Sprint 3: sesión (GET /api/me elige el avance de la cuenta o el del invitado) y aviso si un guardado falla.
 // Sprint 4: verde al aprobar (HU21), rojo y aviso al desaprobar, simulación desde el detalle y "Limpiar" (HU22).
-// Sprint 5: buscar y filtrar (HU04); "Limpiar" también quita la búsqueda.
+// Sprint 5: buscar y filtrar (HU04); "Limpiar" también quita la búsqueda; subir el avance del invitado (HU20).
 import { crearApiCliente } from './infraestructura/api-cliente.js';
 import { crearCatalogoApi } from './infraestructura/catalogo-api.js';
 import { crearCuentasApi } from './infraestructura/cuentas-api.js';
 import { crearProgresoLocal } from './infraestructura/progreso-local.js';
 import { crearProgresoRemoto } from './infraestructura/progreso-remoto.js';
+import { crearSubidaPospuesta } from './infraestructura/subida-pospuesta.js';
 import { crearMarcadorEstado } from './aplicacion/marcar-estado.js';
 import { simularDesaprobado } from './aplicacion/simular-desaprobado.js';
+import { contarPendientesDeSubir, subirAvance } from './aplicacion/subir-avance.js';
 import { antecesores, dependientes } from './dominio/caminos.js';
 import { coincideCurso, normalizarTexto } from './dominio/busqueda.js';
 import { crearAvisoDesmarcar, crearBuscador, crearVistaMalla } from './ui/malla.js';
@@ -17,6 +19,7 @@ import { crearPanelDetalle } from './ui/detalle.js';
 import { crearLineas } from './ui/lineas-svg.js';
 import { crearAvisoGuardado, crearBarraSesion } from './ui/sesion.js';
 import { crearAvisoBloqueo } from './ui/consecuencias.js';
+import { crearDialogoSubida } from './ui/subir-avance.js';
 
 const cliente = crearApiCliente();
 const catalogo = crearCatalogoApi(cliente);
@@ -26,6 +29,8 @@ const aviso = crearAvisoDesmarcar();
 const avisoGuardado = crearAvisoGuardado();
 let cursos = [];
 let marcador = null;
+let remoto = null; // Avance de la cuenta, solo con sesión.
+let subidaOfrecida = false;
 // Consecuencias pasajeras: el verde del último curso aprobado y la simulación del detalle.
 let verdes = null;
 let simulacion = null;
@@ -184,6 +189,32 @@ function limpiar() {
   pintarConsecuencias(marcador?.modelo());
 }
 
+// HU20: con sesión, si el navegador tiene avance de invitado, se ofrece subirlo una vez por carga.
+// "Ahora no" o Esc lo posponen hasta cerrar la pestaña. Si la subida falla, lo local se conserva.
+async function ofrecerSubida() {
+  if (subidaOfrecida || pospuesta.estaPospuesta()) return;
+  subidaOfrecida = true;
+  const local = crearProgresoLocal();
+  const cantidad = contarPendientesDeSubir(cursos, await local.listar());
+  if (cantidad === 0) return;
+  if (!(await dialogoSubida.preguntar(cantidad))) {
+    pospuesta.posponer();
+    return;
+  }
+  await enCola(async () => {
+    try {
+      await subirAvance({ cursos, local, remoto });
+      limpiarConsecuencias();
+      const modelo = await marcador.cargar(cursos);
+      mostrarModelo(modelo);
+      if (modelo.errorGuardado) avisoGuardado.mostrar(modelo.errorGuardado);
+      else avisoGuardado.ocultar();
+    } catch (error) {
+      avisoGuardado.mostrar(error);
+    }
+  });
+}
+
 // HU18: al cerrar sesión se recarga la página, que queda en modo invitado.
 async function cerrarSesion() {
   try {
@@ -202,6 +233,8 @@ document.getElementById('btn-quitar-filtros').addEventListener('click', () => {
 });
 const buscador = crearBuscador({ alCambiar: aplicarBusqueda });
 const barra = crearBarraSesion({ alCerrarSesion: cerrarSesion });
+const dialogoSubida = crearDialogoSubida();
+const pospuesta = crearSubidaPospuesta();
 const vista = crearVistaMalla({
   alSeleccionar: seleccionar,
   alCambiarEstado: cambiarEstado,
@@ -213,7 +246,8 @@ async function cargar() {
   try {
     const usuario = await sesion;
     barra.mostrar(usuario);
-    marcador ??= crearMarcadorEstado({ progreso: usuario ? crearProgresoRemoto(cliente) : crearProgresoLocal() });
+    if (usuario) remoto ??= crearProgresoRemoto(cliente);
+    marcador ??= crearMarcadorEstado({ progreso: remoto ?? crearProgresoLocal() });
     cursos = await catalogo.listarCursos();
     vista.mostrar(cursos);
     aplicarBusqueda(); // Reintentar redibuja las tarjetas: se vuelve a aplicar la búsqueda que hubiera.
@@ -223,7 +257,9 @@ async function cargar() {
     if (modelo.errorGuardado) avisoGuardado.mostrar(modelo.errorGuardado);
   } catch (error) {
     vista.mostrarError(error.message, cargar);
+    return;
   }
+  if (remoto) ofrecerSubida();
 }
 
 cargar();

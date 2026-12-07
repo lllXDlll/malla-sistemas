@@ -61,7 +61,7 @@ malla-sistemas/
 │   │   └── modules/
 │   │       ├── catalogo/            domain/ application/ infrastructure/ http/ index.js
 │   │       ├── cuentas/             domain/ application/ infrastructure/ http/ index.js
-│   │       └── progreso/            domain/ application/ infrastructure/ http/ index.js
+│   │       └── progreso/            domain/ application/ (listar, guardar, quitar, importar-progreso) infrastructure/ http/ index.js
 │   └── test/
 └── front/
     ├── AGENTS.md
@@ -79,9 +79,9 @@ malla-sistemas/
     │       ├── avance-main.js       raíz de composición de avance.html
     │       ├── planificador-main.js raíz de composición de planificador.html (solo lee el avance)
     │       ├── dominio/             elegibilidad, caminos, coherencia, carga, avance-grado, busqueda, respaldo
-    │       ├── aplicacion/          marcar-estado, simular-desaprobado, armar-carga
-    │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, ingles-local, turnstile-widget
-    │       └── ui/                  malla, detalle, consecuencias, avance, planificador, acceso, sesion, lineas-svg
+    │       ├── aplicacion/          marcar-estado, simular-desaprobado, armar-carga, importar-avance, subir-avance
+    │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, ingles-local, subida-pospuesta, turnstile-widget
+    │       └── ui/                  malla, detalle, consecuencias, avance, planificador, respaldo, subir-avance, acceso, sesion, lineas-svg
     └── test/
 ```
 
@@ -175,7 +175,7 @@ Comportamiento completo, sin nada más:
 | UI | `public/js/ui/` | DOM, eventos, líneas SVG | aplicación | `fetch` o `localStorage` directo |
 | Raíz | `public/js/main.js` | Consulta la sesión y elige el adaptador de progreso | todo | |
 
-Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando. El invitado guarda su avance en `localStorage` bajo la clave `malla-sistemas:progreso-invitado`, como JSON `{ codigo: estado }`; si el navegador no permite usarlo, el avance vive solo en memoria. La casilla "Idioma inglés acreditado" de Mi avance se guarda igual, en `malla-sistemas:ingles-acreditado` (`infraestructura/ingles-local.js`), con o sin sesión (P09).
+Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando. El invitado guarda su avance en `localStorage` bajo la clave `malla-sistemas:progreso-invitado`, como JSON `{ codigo: estado }`; si el navegador no permite usarlo, el avance vive solo en memoria. La casilla "Idioma inglés acreditado" de Mi avance se guarda igual, en `malla-sistemas:ingles-acreditado` (`infraestructura/ingles-local.js`), con o sin sesión (P09). La marca "Ahora no" de la subida del avance del invitado (HU20) vive en `sessionStorage` bajo `malla-sistemas:subida-pospuesta` (`infraestructura/subida-pospuesta.js`): la pregunta no vuelve en esa pestaña.
 
 ## 5. Configuración
 
