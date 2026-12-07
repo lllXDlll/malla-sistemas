@@ -29,8 +29,9 @@ Cuando el usuario resuelva uno, marca la casilla, anota la respuesta y actualiza
 
 ## Técnicos
 
-- [ ] **P07. CPU de PBKDF2.** El plan gratuito de Workers da 10 ms de CPU por petición y Workers no acepta más de 100 000 iteraciones de PBKDF2.
+- [x] **P07. CPU de PBKDF2.** El plan gratuito de Workers da 10 ms de CPU por petición y Workers no acepta más de 100 000 iteraciones de PBKDF2.
   - Defecto: 100 000 iteraciones. Mide en el Sprint 3 (tarea 3.2): primero en Node, como referencia, registrando el tiempo antes y después de `deriveBits`; luego desplegado, registrando una cuenta de prueba. Si aparece el error 1102 (CPU excedida), baja las iteraciones y avisa al usuario de la compensación de seguridad.
+  - Resuelto (2026-12-07): se mantienen 100 000 iteraciones por decisión del usuario. Medición: en Node, 38,7 ms por derivación; desplegado, ningún error 1102 en el registro, los logins y la prueba de bloqueo, con un tiempo de CPU máximo de 17,8 a 43 ms por petición, por encima de los 10 ms nominales. Riesgo aceptado: con más tráfico podría aparecer el 1102; si pasa, se bajan las iteraciones con aviso (las cuentas existentes necesitarían guardar sus iteraciones).
 
 - [x] **P08. Varios `-c` en `wrangler dev`.**
   - Resuelto (2026-12-06): no se usa Wrangler; todo se despliega por MCP.
@@ -45,12 +46,14 @@ Cuando el usuario resuelva uno, marca la casilla, anota la respuesta y actualiza
 
 - [ ] **P10. Correos permitidos.** ¿Solo correos institucionales?
   - Defecto: cualquier correo válido.
+  - Sprint 3 (2026-12-07): defecto aplicado; el registro acepta cualquier correo válido. Sigue abierto.
 
 - [ ] **P11. Recuperar contraseña.** Requiere enviar correos.
   - Defecto: fuera del alcance. No implementar.
 
 - [ ] **P12. Escritura en D1.** El Laboratorio 7 solo usaba lectura; este sistema escribe cuentas y progreso.
   - Defecto: se implementa. El usuario lo confirma con su docente.
+  - Sprint 3 (2026-12-07): defecto aplicado; D1 guarda usuarios, sesiones y progreso. Sigue abierto hasta que el docente lo confirme.
 
 - [ ] **P13. Nombre de la universidad y de la escuela** para la cabecera.
   - Defecto: "Escuela Profesional de Ingeniería de Sistemas".

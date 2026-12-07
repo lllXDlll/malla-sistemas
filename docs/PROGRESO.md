@@ -4,7 +4,7 @@ El agente actualiza este archivo al terminar cada tarea o historia. El usuario l
 
 Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la causa) · `hecha`.
 
-## Sprint actual: 3 (Sprint 1 y Sprint 2 terminados el 2026-12-06)
+## Sprint actual: 4 (Sprints 1 y 2 terminados el 2026-12-06; Sprint 3 terminado el 2026-12-07)
 
 ## Historias
 
@@ -20,9 +20,9 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU09 | Ver cursos habilitados y el motivo de cada bloqueo | 2 | hecha | 2026-12-06 | D04-D07, D09, D10 automáticas; página: con IS-181 e IS-182, IS-281 e IS-283 habilitados e IS-282 "Falta IS-281"; IS-380 "Faltan N créditos (mínimo 63)"; confirmado por el usuario |
 | HU03 | Resaltar la cadena de prerrequisitos | 2 | hecha | 2026-12-06 | D11, D12, D24, D25 y calcularRuta automáticas; página: 33 líneas alineadas (también tras marcar y al cambiar el ancho), IS-581 resalta MA-181, ES-282, IS-481, IS-482 e IS-582, Esc lo quita y devuelve el foco; sin líneas en móvil; confirmado por el usuario |
 | HU06 | Aviso al desmarcar un curso con dependientes | 2 | hecha | 2026-12-06 | D13, D26, D27, D30 automáticas; página: aviso "Se desmarcará IS-282…" a pendiente y a desaprobado, Cancelar y Esc no cambian nada, cascada IS-182, IS-380 desmarcado al bajar de 63 créditos; confirmado por el usuario |
-| HU17 | Crear una cuenta | 3 | pendiente | | |
-| HU18 | Iniciar y cerrar sesión | 3 | pendiente | | |
-| HU19 | Guardar mi avance individual en la nube | 3 | pendiente | | |
+| HU17 | Crear una cuenta | 3 | hecha | 2026-12-07 | Pruebas de registro (409 con mayúsculas, Turnstile rechazado sin tocar D1); el usuario creó una cuenta en la URL pública con Turnstile real; D1: 1 usuario, hash y sal en base64 |
+| HU18 | Iniciar y cerrar sesión | 3 | hecha | 2026-12-07 | curl: login 200 con cookie HttpOnly, Secure, SameSite=Lax, 7 días; logout 204 y la cookie deja de servir (401); 5 fallos → 429 "Cuenta bloqueada por 15 minutos"; mismo mensaje para correo inexistente; confirmado por el usuario |
+| HU19 | Guardar mi avance individual en la nube | 3 | hecha | 2026-12-07 | IS-281 aprobado en un navegador y visto en otro con la misma cuenta; GET /api/progreso con la cookie igual a D1 (IS-182, IS-281); sin cookie 401; un guardado fallido revierte la tarjeta (Chrome sin interfaz); confirmado por el usuario |
 | HU21 | Ver en verde lo que se libera al aprobar | 4 | pendiente | | |
 | HU22 | Ver en rojo lo que se bloquea al desaprobar | 4 | pendiente | | |
 | HU07 | Ver el avance hacia el grado | 4 | pendiente | | |
@@ -43,7 +43,7 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | URL pública del front | https://malla-front-e07.jorsh-salvatierra-27.workers.dev |
 | Versión de Node | v24.18.0 |
 | `compatibility_date` usada | 2026-12-06 (back y front) |
-| Iteraciones PBKDF2 y tiempo medido | 100 000. Node v24.18.0: 37,1 a 40,0 ms por derivación (promedio 38,7 ms de 5). Falta la medición en el Worker desplegado (P07) |
+| Iteraciones PBKDF2 y tiempo medido | 100 000. Node v24.18.0: 37,1 a 40,0 ms por derivación (promedio 38,7 ms de 5). Desplegado: sin error 1102; CPU máxima de 17,8 a 43 ms en registro y login (p50 del back 1,7 ms). El usuario decidió mantener 100 000 (P07) |
 | Clave de sitio de Turnstile (pública) | 0x4AAAAAAGjlKO0-nd4wWO_V (widget `malla-sistemas-e07`, modo managed, dominio malla-front-e07.jorsh-salvatierra-27.workers.dev) |
 
 ## Bitácora
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-07 · Cierre del Sprint 3 (tarea 7.4) · HU17, HU18, HU19
+
+- **Archivos:** docs/PROGRESO.md, docs/07-PENDIENTES.md
+- **Comando:** revisión de la Definición de terminado; npm test (back 101/101, front 85/85)
+- **Resultado:** HU17, HU18 y HU19 desplegadas y confirmadas por el usuario. env.DB y TURNSTILE_SECRET solo se leen en infrastructure/; progreso usa catalogo y cuentas solo por sus index.js; el subdominio del back sigue desactivado; las migraciones solo agregan; sin secretos, tokens ni correos completos en el repositorio.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** P07 resuelto: el usuario decidió mantener 100 000 iteraciones con la medición a la vista. P10 y P12 siguen abiertos con su defecto aplicado. Queda el riesgo de que con más tráfico aparezca el error 1102.
 
 ### 2026-12-07 · Tareas 7.2 y 7.3 del Sprint 3 · HU17, HU18, HU19
 
