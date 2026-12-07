@@ -54,7 +54,33 @@ test('estiloArista: prioridad rojo, habilita, aprobada, cadena', () => {
   const arista = { desde: 'IS-182', hacia: 'IS-281' };
   assert.equal(estiloArista(arista, { rojas: [arista], aprobados: ['IS-182'] }), 'bloqueo');
   assert.equal(estiloArista(arista, { verdes: VERDES_IS182, aprobados: ['IS-182'] }), 'habilita');
-  assert.equal(estiloArista(arista, { aprobados: ['IS-182'] }, new Set(['MA-181'])), 'aprobada');
+  assert.equal(estiloArista(arista, { aprobados: ['IS-182'] }, new Set(['IS-182', 'IS-281'])), 'aprobada');
+});
+
+// Con un curso seleccionado, la cadena decide primero: fuera de ella toda arista se atenúa.
+test('estiloArista: con selección, una arista fuera de la cadena es atenuado aunque sea roja, habilita o aprobada', () => {
+  const arista = { desde: 'IS-182', hacia: 'IS-281' };
+  const otraCadena = new Set(['MA-181', 'MA-281']);
+  assert.equal(estiloArista(arista, { aprobados: ['IS-182'] }, otraCadena), 'atenuado');
+  assert.equal(estiloArista(arista, { rojas: [arista] }, otraCadena), 'atenuado');
+  assert.equal(estiloArista(arista, { verdes: VERDES_IS182 }, otraCadena), 'atenuado');
+  // Un solo extremo en la cadena no basta.
+  assert.equal(estiloArista(arista, { aprobados: ['IS-182'] }, new Set(['IS-182'])), 'atenuado');
+});
+
+test('estiloArista: con selección, una arista de la cadena conserva su color de consecuencias', () => {
+  const cadena = new Set(['IS-482', 'IS-581', 'IS-582']);
+  assert.equal(estiloArista({ desde: 'IS-482', hacia: 'IS-581' }, { aprobados: ['IS-482'] }, cadena), 'aprobada');
+  assert.equal(estiloArista({ desde: 'IS-581', hacia: 'IS-582' }, { rojas: ROJAS_IS482 }, cadena), 'bloqueo');
+  assert.equal(estiloArista({ desde: 'IS-581', hacia: 'IS-582' }, {}, cadena), 'cadena');
+});
+
+test('estiloArista: al seleccionar un electivo sin prerrequisitos ninguna arista queda resaltada', () => {
+  const cadena = new Set(['IS-882']);
+  const consecuencias = { aprobados: ['IS-182', 'MA-181'], rojas: ROJAS_IS482 };
+  for (const arista of [{ desde: 'IS-182', hacia: 'IS-281' }, { desde: 'MA-181', hacia: 'MA-281' }, ...ROJAS_IS482]) {
+    assert.equal(estiloArista(arista, consecuencias, cadena), 'atenuado');
+  }
 });
 
 test('estiloArista: una arista roja es bloqueo', () => {

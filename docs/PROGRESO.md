@@ -59,6 +59,14 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Líneas de la cadena del curso seleccionado (tareas 1.1 a 3.1) · HU03, HU22
+
+- **Archivos:** front/public/js/ui/lineas-svg.js (estiloArista), front/test/lineas-svg.test.js, docs/PROGRESO.md
+- **Comando:** npm test (back 112/112, front 251/251; las 2 pruebas nuevas fallaban antes del cambio); Chrome sin interfaz con los semestres 1 a 4 aprobados en local (8 comprobaciones, capturas en claro y oscuro); MCP `execute` procedimiento F (1 archivo); comparación sha256 de los 44 archivos públicos con los locales
+- **Resultado:** antes, al seleccionar IS-581 seguían en verde las 18 líneas de los aprobados (3 de su cadena), y al seleccionar el electivo IS-882, sin prerrequisitos, también. Después: IS-581 → 3 líneas de cadena, 2 verdes de aprobados de su cadena y 28 atenuadas; IS-882 → las 33 atenuadas; al cerrar el detalle vuelven las 18 verdes. Rojo real (IS-381 desaprobado): igual sin selección y dentro de su cadena, atenuado al seleccionar un curso ajeno (BI-181). Simulación de IS-481: sus 3 líneas rojas, todas de su cadena. Producción: 44/44 archivos iguales.
+- **¿Coincide con lo esperado?:** sí; falta la prueba del usuario (3.3)
+- **Notas:** la selección decide primero: fuera de la cadena toda línea se atenúa, como las tarjetas; dentro conserva su color de consecuencias.
+
 ### 2026-12-07 · Barra superior estable (tareas 7.1 y 7.2)
 
 - **Archivos:** docs/PROGRESO.md

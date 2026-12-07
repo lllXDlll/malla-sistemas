@@ -19,15 +19,16 @@ export const ESTILO = {
 
 const clave = (arista) => `${arista.desde}>${arista.hacia}`;
 
-// Estilo de una arista. Prioridad: rojo, se habilita (pasajero), sale de un aprobado (fijo), cadena del
-// curso seleccionado y normal.
+// Estilo de una arista. Con un curso seleccionado, lo que no une dos cursos de su cadena se atenúa siempre,
+// como sus tarjetas. Después, prioridad: rojo, se habilita (pasajero), sale de un aprobado (fijo) y, con
+// selección, cadena; sin selección, normal.
 // consecuencias: { verdes: { seHabilitan, aristas } | null, rojas: [aristas], aprobados: [códigos] }; enCadena: Set o null.
 export function estiloArista(arista, { verdes = null, rojas = [], aprobados = [] } = {}, enCadena = null) {
+  if (enCadena && !(enCadena.has(arista.desde) && enCadena.has(arista.hacia))) return 'atenuado';
   if (rojas.some((roja) => clave(roja) === clave(arista))) return 'bloqueo';
   if (verdes?.seHabilitan.includes(arista.hacia) && verdes.aristas.some((verde) => clave(verde) === clave(arista))) return 'habilita';
   if (aprobados.includes(arista.desde)) return 'aprobada';
-  if (!enCadena) return 'normal';
-  return enCadena.has(arista.desde) && enCadena.has(arista.hacia) ? 'cadena' : 'atenuado';
+  return enCadena ? 'cadena' : 'normal';
 }
 
 const redondear = (n) => Math.round(n * 10) / 10;
