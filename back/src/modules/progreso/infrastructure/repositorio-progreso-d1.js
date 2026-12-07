@@ -11,6 +11,14 @@ ON CONFLICT (usuario_id, curso_codigo) DO UPDATE SET estado = excluded.estado, a
 
 const SQL_QUITAR = 'DELETE FROM progreso WHERE usuario_id = ? AND curso_codigo = ?';
 
+// Una sola sentencia para toda la importación: 3 parámetros sin importar cuántas filas lleguen.
+// WHERE true evita la ambigüedad de SQLite entre SELECT y ON CONFLICT.
+const SQL_INSERTAR_NUEVOS = `
+INSERT INTO progreso (usuario_id, curso_codigo, estado, actualizado_en)
+SELECT ?, json_extract(value, '$.codigo'), json_extract(value, '$.estado'), ?
+FROM json_each(?) WHERE true
+ON CONFLICT (usuario_id, curso_codigo) DO NOTHING`;
+
 export function crearRepositorioProgresoD1(db) {
   return {
     async listar(usuarioId) {
@@ -22,6 +30,11 @@ export function crearRepositorioProgresoD1(db) {
     },
     async quitar({ usuarioId, codigo }) {
       await db.prepare(SQL_QUITAR).bind(usuarioId, codigo).run();
+    },
+    // Devuelve cuántas filas se agregaron; las que la cuenta ya tenía no cambian.
+    async insertarNuevos({ usuarioId, filas, actualizadoEn }) {
+      const { meta } = await db.prepare(SQL_INSERTAR_NUEVOS).bind(usuarioId, actualizadoEn, JSON.stringify(filas)).run();
+      return meta.changes;
     },
   };
 }

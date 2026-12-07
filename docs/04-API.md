@@ -146,7 +146,16 @@ Cuerpo: campo `progreso`, lista de filas con `codigo` y `estado`.
 
 - Solo agrega cursos que la cuenta no tiene; los existentes no cambian.
 - Los códigos inexistentes se ignoran.
-- Respuesta 200 con `agregados` (número) e `ignorados` (lista de códigos).
+- Respuesta 200 con `agregados` (número) e `ignorados` (lista de códigos inexistentes, sin repetir y ordenados).
+- Si un código se repite, cuenta su primera fila.
+
+| Situación | Respuesta |
+| --- | --- |
+| Sin sesión (aunque el cuerpo no sea válido) | 401 |
+| Cuerpo no JSON, `progreso` que no es lista o con más de 100 filas | 400 |
+| Una fila sin `codigo` de texto o con `estado` distinto de `aprobado`/`desaprobado` | 400, sin escribir nada |
+| Éxito | 200 con `agregados` e `ignorados` |
+
 - Usa como máximo 2 consultas a D1, además de la lectura de la sesión: una al módulo `catalogo` (`existenCursos`) para saber qué códigos existen y una sola inserción que ignora los cursos que la cuenta ya tiene. Nunca una consulta por curso.
 - El back no revisa la coherencia con los prerrequisitos: el front envía solo filas coherentes (regla R14, HU20).
 

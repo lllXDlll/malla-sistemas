@@ -3,7 +3,7 @@
 import { json, sinContenido } from '../../../shared/http/respuestas.js';
 import { leerJson } from '../../../shared/http/cuerpo.js';
 
-export function crearRutas({ cuentas, listarProgreso, guardarEstado, quitarEstado }) {
+export function crearRutas({ cuentas, listarProgreso, guardarEstado, quitarEstado, importarProgreso }) {
   return [
     {
       metodo: 'GET',
@@ -11,6 +11,15 @@ export function crearRutas({ cuentas, listarProgreso, guardarEstado, quitarEstad
       manejador: async (request) => {
         const usuario = await cuentas.usuarioDeSesion(request);
         return json(await listarProgreso(usuario.id));
+      },
+    },
+    {
+      metodo: 'POST',
+      patron: '/api/progreso/importar',
+      manejador: async (request) => {
+        const usuario = await cuentas.usuarioDeSesion(request);
+        const { progreso } = await leerJson(request);
+        return json(await importarProgreso({ usuarioId: usuario.id, progreso }));
       },
     },
     {
