@@ -71,3 +71,8 @@ export function crearRepositorioUsuariosD1(db) {
     },
   };
 }
+
+// Punto de entrada desde la raíz de composición: el binding DB solo se lee aquí.
+export function crearRepositorioDesdeEntorno(env) {
+  return crearRepositorioUsuariosD1(env.DB);
+}

@@ -54,3 +54,29 @@ test('un fallo de red se convierte en ErrorApi con status 0', async () => {
     return true;
   });
 });
+
+test('enviarJson manda método, JSON y credenciales same-origin; 204 devuelve null', async () => {
+  const fetch = fetchFalso(new Response(null, { status: 204 }));
+  const cliente = crearApiCliente({ fetch });
+  assert.equal(await cliente.enviarJson('PUT', '/api/progreso/IS-281', { estado: 'aprobado' }), null);
+  const { ruta, opciones } = fetch.llamadas[0];
+  assert.equal(ruta, '/api/progreso/IS-281');
+  assert.equal(opciones.method, 'PUT');
+  assert.equal(opciones.credentials, 'same-origin');
+  assert.equal(opciones.headers['Content-Type'], 'application/json');
+  assert.equal(opciones.body, '{"estado":"aprobado"}');
+});
+
+test('enviarJson sin cuerpo no manda Content-Type; los errores se traducen igual', async () => {
+  const fetch = fetchFalso(jsonResp({ error: { codigo: 'no_autenticado', mensaje: 'Debes iniciar sesión.' } }, 401));
+  await assert.rejects(crearApiCliente({ fetch }).enviarJson('POST', '/api/logout'), (error) => {
+    assert.ok(error instanceof ErrorApi);
+    assert.equal(error.status, 401);
+    assert.equal(error.codigo, 'no_autenticado');
+    return true;
+  });
+  assert.equal(fetch.llamadas[0].opciones.body, undefined);
+  assert.equal(fetch.llamadas[0].opciones.headers['Content-Type'], undefined);
+  await assert.rejects(crearApiCliente({ fetch: fetchFalso(new Error('red')) }).enviarJson('POST', '/api/login', {}),
+    (error) => error.codigo === 'red' && error.status === 0);
+});

@@ -57,7 +57,7 @@ malla-sistemas/
 │   │   ├── index.js                 raíz de composición
 │   │   ├── shared/
 │   │   │   ├── errores-dominio.js
-│   │   │   └── http/                router, respuestas, cookies, mapeo de errores
+│   │   │   └── http/                router, respuestas, cookies, cuerpo JSON, mapeo de errores
 │   │   └── modules/
 │   │       ├── catalogo/            domain/ application/ infrastructure/ http/ index.js
 │   │       ├── cuentas/             domain/ application/ infrastructure/ http/ index.js
@@ -74,11 +74,12 @@ malla-sistemas/
     │   ├── planificador.html        Stitch: matrícula
     │   ├── css/
     │   └── js/
-    │       ├── main.js              raíz de composición del navegador
+    │       ├── main.js              raíz de composición del navegador (index.html)
+    │       ├── acceso-main.js       raíz de composición de acceso.html
     │       ├── dominio/             elegibilidad, caminos, coherencia, carga, avance-grado
     │       ├── aplicacion/          marcar-estado, simular-desaprobado, armar-carga
-    │       ├── infraestructura/     api-cliente, catalogo-api, progreso-local, progreso-remoto
-    │       └── ui/                  malla, detalle, avance, planificador, acceso, lineas-svg
+    │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, turnstile-widget
+    │       └── ui/                  malla, detalle, avance, planificador, acceso, sesion, lineas-svg
     └── test/
 ```
 

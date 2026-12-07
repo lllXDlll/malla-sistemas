@@ -21,3 +21,8 @@ export function crearVerificadorTurnstile({ secreto, fetch: fetchImpl = (...args
     },
   };
 }
+
+// Punto de entrada desde la raíz de composición: el secreto solo se lee aquí.
+export function crearVerificadorDesdeEntorno(env) {
+  return crearVerificadorTurnstile({ secreto: env.TURNSTILE_SECRET });
+}

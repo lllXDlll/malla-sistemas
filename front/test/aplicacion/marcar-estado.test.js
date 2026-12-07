@@ -103,3 +103,96 @@ test('aprobarSemestre convierte un desaprobado en aprobado', async () => {
   assert.ok(semestre1.every((codigo) => modelo.estados[codigo] === A));
   assert.equal(modelo.creditos, semestre1.reduce((s, c) => s + cursos.find((x) => x.codigo === c).creditos, 0));
 });
+
+// HU19: si guardar falla, se deshace lo escrito y los estados vuelven a los anteriores.
+// Progreso falso que falla en las escrituras indicadas (1 = la primera después de cargar).
+function progresoQueFalla(inicial, fallarEn) {
+  const progreso = progresoFalso(inicial);
+  let escrituras = 0;
+  let activo = false;
+  for (const op of ['guardar', 'quitar']) {
+    const original = progreso[op];
+    progreso[op] = async (...args) => {
+      if (activo) {
+        escrituras += 1;
+        if (fallarEn.includes(escrituras)) {
+          progreso.llamadas.push(['falla', op, args[0]]);
+          throw new Error('sin red');
+        }
+      }
+      return original(...args);
+    };
+  }
+  progreso.activar = () => { activo = true; };
+  return progreso;
+}
+
+test('si la única escritura falla: estados anteriores, error relanzado y la escritura se deshace', async () => {
+  const progreso = progresoQueFalla({ 'IS-182': A }, [1]);
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  progreso.activar();
+  await assert.rejects(marcador.confirmar(marcador.previsualizar('IS-281', A)), /sin red/);
+  assert.deepEqual(marcador.estados(), { 'IS-182': A });
+  assert.deepEqual(progreso.datos, { 'IS-182': A });
+  assert.deepEqual(progreso.llamadas, [['falla', 'guardar', 'IS-281'], ['quitar', 'IS-281']]);
+});
+
+test('si falla la segunda escritura de una cascada, la primera se deshace (orden inverso)', async () => {
+  const progreso = progresoQueFalla({ 'IS-182': A, 'IS-281': A }, [2]);
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  progreso.activar();
+  await assert.rejects(marcador.confirmar(marcador.previsualizar('IS-182', 'pendiente')), /sin red/);
+  assert.deepEqual(marcador.estados(), { 'IS-182': A, 'IS-281': A });
+  assert.deepEqual(progreso.datos, { 'IS-182': A, 'IS-281': A });
+  assert.deepEqual(progreso.llamadas, [
+    ['quitar', 'IS-182'],
+    ['falla', 'quitar', 'IS-281'],
+    ['guardar', 'IS-281', A],
+    ['guardar', 'IS-182', A],
+  ]);
+});
+
+test('un error al deshacer no impide deshacer el resto ni cambia el error relanzado', async () => {
+  const progreso = progresoQueFalla({ 'IS-182': A, 'IS-281': A }, [2, 3]);
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  progreso.activar();
+  await assert.rejects(marcador.confirmar(marcador.previsualizar('IS-182', 'pendiente')), /sin red/);
+  assert.deepEqual(marcador.estados(), { 'IS-182': A, 'IS-281': A });
+  assert.deepEqual(progreso.llamadas.at(-1), ['guardar', 'IS-182', A]);
+});
+
+test('aprobarSemestre que falla deja el semestre como estaba', async () => {
+  const progreso = progresoQueFalla({ 'FI-181': D }, [3]);
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  progreso.activar();
+  await assert.rejects(marcador.aprobarSemestre(1), /sin red/);
+  assert.deepEqual(marcador.estados(), { 'FI-181': D });
+  assert.deepEqual(progreso.datos, { 'FI-181': D });
+  const modelo = await marcador.confirmar(marcador.previsualizar('MA-181', A));
+  assert.deepEqual(modelo.estados, { 'FI-181': D, 'MA-181': A }, 'sigue funcionando después del fallo');
+});
+
+test('si falla guardar la normalización al cargar, la carga sigue y avisa del error', async () => {
+  const progreso = progresoQueFalla({ 'IS-182': A, 'IS-282': A }, [1]);
+  progreso.activar();
+  const marcador = crearMarcadorEstado({ progreso });
+  const modelo = await marcador.cargar(cursos);
+  assert.deepEqual(modelo.estados, { 'IS-182': A });
+  assert.match(modelo.errorGuardado.message, /sin red/);
+});
+
+test('confirmar cambia los estados antes de esperar a la red; modelo() los refleja enseguida', async () => {
+  let liberar;
+  const progreso = progresoFalso({ 'IS-182': A });
+  progreso.guardar = () => new Promise((r) => { liberar = r; });
+  const marcador = crearMarcadorEstado({ progreso });
+  await marcador.cargar(cursos);
+  const guardando = marcador.confirmar(marcador.previsualizar('IS-281', A));
+  assert.equal(marcador.modelo().estados['IS-281'], A);
+  liberar();
+  assert.equal((await guardando).estados['IS-281'], A);
+});

@@ -59,6 +59,30 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-06 · Tareas 3.3, 3.5 y 3.6 del Sprint 3 (sin desplegar) · HU17, HU18, HU19
+
+- **Archivos:**
+  - Back: src/modules/cuentas/**, src/modules/progreso/**, src/shared/http/cookies.js y cuerpo.js, src/index.js; pruebas en test/cuentas/, test/progreso/, test/shared/.
+  - Front: public/acceso.html, js/acceso-main.js, js/ui/acceso.js, js/ui/sesion.js, js/infraestructura/cuentas-api.js, progreso-remoto.js, turnstile-widget.js; cambios en api-cliente.js, aplicacion/marcar-estado.js (revierte si guardar falla), main.js, index.html.
+  - Docs: docs/01 (árbol).
+- **Comando:** npm test (back 101/101, front 85/85). Chrome sin interfaz contra un servidor local con la API simulada (cuentas y progreso en memoria, fallos y sesión vencida a pedido).
+- **Resultado:**
+  - Pestañas con clic y flechas.
+  - Login fallido muestra "Correo o contraseña incorrectos" y borra la contraseña.
+  - Registro con la clave de prueba de Turnstile entra a la malla con el nombre y "Cerrar sesión".
+  - Marcar MA-181 envía PUT.
+  - Un PUT que falla deja IS-181 en pendiente y muestra "No se pudo guardar el cambio. Intenta de nuevo.".
+  - Una cascada con el 2.º DELETE fallido deshace el 1.º (PUT IS-281 y PUT IS-182).
+  - Una sesión vencida muestra "Tu sesión terminó. Inicia sesión otra vez." con enlace a acceso.html.
+  - Al volver a entrar, el avance sigue en la cuenta.
+  - acceso.html con sesión lleva a la malla.
+  - Cerrar sesión vuelve a invitado.
+  - Móvil revisado con capturas. Sin errores de consola.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:**
+  - acceso.html lleva por ahora la clave de sitio pública de prueba de Turnstile (1x00000000000000000000AA). El procedimiento T la reemplaza antes de desplegar.
+  - Pendiente por MCP (pidió volver a iniciar sesión): migraciones (procedimiento M), Turnstile (T) y despliegues (B y F).
+
 ### 2026-12-06 · Tareas 1.1, 2.1 y 2.2 del Sprint 3 · HU17, HU19
 
 - **Archivos:** back/migrations/0002_cuentas.sql, back/migrations/0003_progreso.sql, back/src/modules/cuentas/infrastructure/hasher-pbkdf2.js, back/test/cuentas/hasher-pbkdf2.test.js

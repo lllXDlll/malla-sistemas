@@ -3,13 +3,13 @@
 import { crearListarProgreso } from './application/listar-progreso.js';
 import { crearGuardarEstado } from './application/guardar-estado.js';
 import { crearQuitarEstado } from './application/quitar-estado.js';
-import { crearRepositorioProgresoD1 } from './infrastructure/repositorio-progreso-d1.js';
+import { crearRepositorioDesdeEntorno } from './infrastructure/repositorio-progreso-d1.js';
 import { crearRutas } from './http/rutas.js';
 
 const relojDelSistema = { ahora: () => new Date() };
 
 export function crearModuloProgreso({
-  env, catalogo, cuentas, repositorio = crearRepositorioProgresoD1(env.DB), reloj = relojDelSistema,
+  env, catalogo, cuentas, repositorio = crearRepositorioDesdeEntorno(env), reloj = relojDelSistema,
 }) {
   return {
     rutas: crearRutas({

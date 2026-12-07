@@ -22,18 +22,33 @@ async function leerError(respuesta) {
 }
 
 export function crearApiCliente({ fetch: fetchImpl = (...args) => globalThis.fetch(...args) } = {}) {
+  async function pedir(ruta, opciones) {
+    let respuesta;
+    try {
+      respuesta = await fetchImpl(ruta, opciones);
+    } catch {
+      throw new ErrorApi(0, 'red', 'No se pudo conectar con el servidor.');
+    }
+    if (!respuesta.ok) {
+      throw await leerError(respuesta);
+    }
+    return respuesta.status === 204 ? null : respuesta.json();
+  }
+
   return {
-    async obtenerJson(ruta) {
-      let respuesta;
-      try {
-        respuesta = await fetchImpl(ruta, { headers: { Accept: 'application/json' } });
-      } catch {
-        throw new ErrorApi(0, 'red', 'No se pudo conectar con el servidor.');
+    obtenerJson(ruta) {
+      return pedir(ruta, { headers: { Accept: 'application/json' } });
+    },
+
+    // POST, PUT o DELETE con cuerpo JSON opcional. Una respuesta 204 devuelve null.
+    // La cookie de sesión viaja sola: mismo origen (credentials same-origin).
+    enviarJson(metodo, ruta, cuerpo) {
+      const opciones = { method: metodo, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+      if (cuerpo !== undefined) {
+        opciones.headers['Content-Type'] = 'application/json';
+        opciones.body = JSON.stringify(cuerpo);
       }
-      if (!respuesta.ok) {
-        throw await leerError(respuesta);
-      }
-      return respuesta.json();
+      return pedir(ruta, opciones);
     },
   };
 }

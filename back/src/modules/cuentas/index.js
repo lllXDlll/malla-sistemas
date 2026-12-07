@@ -4,9 +4,9 @@ import { crearRegistrarUsuario } from './application/registrar-usuario.js';
 import { crearIniciarSesion } from './application/iniciar-sesion.js';
 import { crearCerrarSesion } from './application/cerrar-sesion.js';
 import { crearObtenerUsuarioDeSesion } from './application/obtener-usuario-de-sesion.js';
-import { crearRepositorioUsuariosD1 } from './infrastructure/repositorio-usuarios-d1.js';
+import { crearRepositorioDesdeEntorno } from './infrastructure/repositorio-usuarios-d1.js';
 import { crearHasherPbkdf2 } from './infrastructure/hasher-pbkdf2.js';
-import { crearVerificadorTurnstile } from './infrastructure/verificador-turnstile.js';
+import { crearVerificadorDesdeEntorno } from './infrastructure/verificador-turnstile.js';
 import { crearTokens } from './infrastructure/tokens.js';
 import { crearRutas } from './http/rutas.js';
 import { leerCookie, NOMBRE_COOKIE_SESION } from '../../shared/http/cookies.js';
@@ -15,9 +15,9 @@ const relojDelSistema = { ahora: () => new Date() };
 
 export function crearModuloCuentas({
   env,
-  repositorio = crearRepositorioUsuariosD1(env.DB),
+  repositorio = crearRepositorioDesdeEntorno(env),
   hasher = crearHasherPbkdf2(),
-  verificadorTurnstile = crearVerificadorTurnstile({ secreto: env.TURNSTILE_SECRET }),
+  verificadorTurnstile = crearVerificadorDesdeEntorno(env),
   tokens = crearTokens(),
   reloj = relojDelSistema,
 }) {

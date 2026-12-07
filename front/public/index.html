@@ -36,16 +36,28 @@
           <h1 class="font-headline text-headline-md text-light-on-surface">Malla Curricular</h1>
           <p class="font-body text-body-sm text-light-on-surface-variant">Escuela Profesional de Ingeniería de Sistemas · Plan 2018 Reajustado</p>
         </div>
-        <!-- Planificador, Mi avance e Iniciar sesión se agregan en los sprints en que existen sus páginas. -->
+        <!-- Planificador y Mi avance se agregan en los sprints en que existen sus páginas. -->
         <nav aria-label="Navegación principal" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
           <a href="index.html" aria-current="page" class="px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Malla</a>
         </nav>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
-          <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
-          <span id="contador-creditos" aria-live="polite" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span id="contador-creditos" aria-live="polite" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
+          </div>
+          <!-- Sesión (HU18): ui/sesion.js muestra "Iniciar sesión" o el nombre y "Cerrar sesión". -->
+          <a href="acceso.html" data-sesion-invitado hidden class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Iniciar sesión</a>
+          <div data-sesion-usuario hidden class="inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">account_circle</span>
+            <span data-sesion-nombre class="font-label text-label-lg text-light-on-surface max-w-[16ch] truncate"></span>
+            <button type="button" data-cerrar-sesion class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-60">Cerrar sesión</button>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- Aviso de guardado fallido (HU19): lo llena ui/sesion.js. -->
+    <div id="aviso-guardado" role="alert" class="empty:hidden px-4 lg:px-6 pt-4"></div>
 
     <!-- Leyenda de tipos -->
     <section aria-label="Leyenda" class="bg-light-surface-container-low border-b border-light-outline-variant px-4 lg:px-6 py-3">
