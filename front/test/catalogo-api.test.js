@@ -27,3 +27,14 @@ test('obtenerCurso pide /api/cursos/:codigo codificado y devuelve curso y desblo
   await crearCatalogoApi(otro).obtenerCurso('A/B C');
   assert.deepEqual(otro.rutas, ['/api/cursos/A%2FB%20C']);
 });
+
+test('listarRequisitos pide /api/requisitos y devuelve las 3 filas', async () => {
+  const requisitos = [
+    { categoria: 'obligatorias', cantidad: 56, creditos: 202 },
+    { categoria: 'electivas', cantidad: 3, creditos: 9 },
+    { categoria: 'idioma', cantidad: 1, creditos: 6 },
+  ];
+  const cliente = clienteFalso({ '/api/requisitos': { requisitos } });
+  assert.deepEqual(await crearCatalogoApi(cliente).listarRequisitos(), requisitos);
+  assert.deepEqual(cliente.rutas, ['/api/requisitos']);
+});

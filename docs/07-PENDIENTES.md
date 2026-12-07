@@ -38,6 +38,7 @@ Cuando el usuario resuelva uno, marca la casilla, anota la respuesta y actualiza
 
 - [ ] **P09. Casilla de idioma con cuenta.** No hay tabla para guardar "Idioma inglés acreditado".
   - Defecto: se guarda en localStorage también con cuenta. Si el usuario quiere sincronizarla, se crea una migración `0004` con una columna `ingles_acreditado` en `usuarios`.
+  - Sprint 4 (2026-12-06): defecto aplicado; la casilla se guarda en localStorage (`malla-sistemas:ingles-acreditado`), una sola por navegador, haya o no sesión. Sigue abierto.
 
 - [x] **P15. Despliegue y Definición de terminado.** La Definición de terminado pide que cada historia esté desplegada, pero el despliegue se hacía al final de cada sprint.
   - Resuelto (2026-12-06): como no hay entorno local, cada historia que toca la API o una pantalla se despliega por MCP para probarla, así que la Definición de terminado se cumple historia por historia. La tarea de despliegue de fin de sprint queda como verificación final.

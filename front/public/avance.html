@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi avance — Malla Curricular EPIS</title>
+  <!-- Adaptado de stitch/mi_avance (HU07). Sin Extracurriculares ni Exportar/Importar.
+       Datos: GET /api/me, /api/cursos, /api/requisitos y el avance de la malla (js/avance-main.js). -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="module" src="/js/avance-main.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Barra superior común -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 lg:px-6 py-3">
+      <div class="max-w-[1960px] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-md text-light-on-surface">Malla Curricular</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Escuela Profesional de Ingeniería de Sistemas · Plan 2018 Reajustado</p>
+        </div>
+        <!-- Planificador se agrega en el sprint en que exista su página. -->
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 bg-light-surface-container-low p-1 rounded border border-light-outline-variant">
+          <a href="index.html" class="px-3 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">Malla</a>
+          <a href="avance.html" aria-current="page" class="px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Mi avance</a>
+        </nav>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span id="contador-creditos" aria-live="polite" class="font-label text-label-lg text-light-on-surface tabular-nums">Créditos aprobados: 0</span>
+          </div>
+          <!-- Sesión (HU18): ui/sesion.js muestra "Iniciar sesión" o el nombre y "Cerrar sesión". -->
+          <a href="acceso.html" data-sesion-invitado hidden class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Iniciar sesión</a>
+          <div data-sesion-usuario hidden class="inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">account_circle</span>
+            <span data-sesion-nombre class="font-label text-label-lg text-light-on-surface max-w-[16ch] truncate"></span>
+            <button type="button" data-cerrar-sesion class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-60">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 lg:p-6">
+      <div class="max-w-5xl mx-auto flex flex-col gap-6">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">Avance hacia el grado</h2>
+
+        <!-- Estado: carga -->
+        <section id="avance-cargando" aria-live="polite">
+          <div class="flex items-center gap-2 text-light-on-surface-variant mb-4">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">hourglass_top</span>
+            <p class="font-title text-title-md text-light-on-surface" role="status">Cargando tu avance…</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5" aria-hidden="true">
+            <div class="h-32 rounded-lg bg-light-surface-container border border-light-outline-variant animate-pulse"></div>
+            <div class="h-32 rounded-lg bg-light-surface-container border border-light-outline-variant animate-pulse"></div>
+            <div class="h-32 rounded-lg bg-light-surface-container border border-light-outline-variant animate-pulse"></div>
+          </div>
+        </section>
+
+        <!-- Estado: error -->
+        <section id="avance-error" hidden>
+          <div role="alert" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-12 flex flex-col items-center justify-center text-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-status-blocked-bg text-on-status-blocked-bg flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">error</span>
+            </div>
+            <p class="font-headline text-headline-sm text-light-on-surface">No pudimos cargar tu avance.</p>
+            <p id="avance-error-mensaje" class="font-body text-body-md text-light-on-surface-variant"></p>
+            <button id="btn-reintentar" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              Reintentar
+            </button>
+          </div>
+        </section>
+
+        <!-- Tres tarjetas con barra de progreso (R12): ui/avance.js las llena. -->
+        <div id="avance-contenido" hidden class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          <article data-categoria="obligatorias" data-completo="false" class="rounded-lg border p-5 flex flex-col justify-between gap-4 bg-light-surface-container-lowest border-light-outline-variant">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Obligatorias</h3>
+              <span data-avance-porcentaje class="font-label text-label-md text-light-primary tabular-nums">0%</span>
+              <span data-avance-completo hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-status-available text-on-status-available-bg font-label text-label-md">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>
+                <span>Completo</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <p data-avance-texto class="font-body text-body-md text-light-on-surface-variant tabular-nums"></p>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0" aria-label="Progreso en obligatorias">
+                <div data-avance-relleno class="h-full rounded-full bg-light-primary transition-all duration-state-change" style="width: 0%"></div>
+              </div>
+            </div>
+          </article>
+          <article data-categoria="electivas" data-completo="false" class="rounded-lg border p-5 flex flex-col justify-between gap-4 bg-light-surface-container-lowest border-light-outline-variant">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Electivas</h3>
+              <span data-avance-porcentaje class="font-label text-label-md text-light-primary tabular-nums">0%</span>
+              <span data-avance-completo hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-status-available text-on-status-available-bg font-label text-label-md">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>
+                <span>Completo</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <p data-avance-texto class="font-body text-body-md text-light-on-surface-variant tabular-nums"></p>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0" aria-label="Progreso en electivas">
+                <div data-avance-relleno class="h-full rounded-full bg-light-primary transition-all duration-state-change" style="width: 0%"></div>
+              </div>
+            </div>
+          </article>
+          <article data-categoria="idioma" data-completo="false" class="rounded-lg border p-5 flex flex-col justify-between gap-4 bg-light-surface-container-lowest border-light-outline-variant">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Idioma</h3>
+              <span data-avance-porcentaje class="font-label text-label-md text-light-primary tabular-nums">0%</span>
+              <span data-avance-completo hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-status-available text-on-status-available-bg font-label text-label-md">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>
+                <span>Completo</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-3">
+              <p data-avance-texto class="font-body text-body-md text-light-on-surface-variant tabular-nums"></p>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0" aria-label="Progreso en idioma">
+                <div data-avance-relleno class="h-full rounded-full bg-light-primary transition-all duration-state-change" style="width: 0%"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
+                <input id="chk-idioma" type="checkbox" aria-describedby="nota-idioma" class="w-4 h-4 rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <label for="chk-idioma" class="font-body text-body-md text-light-on-surface cursor-pointer">Idioma inglés acreditado</label>
+                <span id="nota-idioma" class="basis-full pl-[26px] font-body text-body-sm text-light-on-surface-variant">Se guarda en este navegador.</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

@@ -9,5 +9,10 @@ export function crearCatalogoApi(cliente) {
     async obtenerCurso(codigo) {
       return cliente.obtenerJson(`/api/cursos/${encodeURIComponent(codigo)}`);
     },
+    // Requisitos de grado por categoría (HU07): [{ categoria, cantidad, creditos }].
+    async listarRequisitos() {
+      const { requisitos } = await cliente.obtenerJson('/api/requisitos');
+      return requisitos;
+    },
   };
 }

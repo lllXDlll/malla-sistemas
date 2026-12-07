@@ -76,10 +76,11 @@ malla-sistemas/
     │   └── js/
     │       ├── main.js              raíz de composición del navegador (index.html)
     │       ├── acceso-main.js       raíz de composición de acceso.html
+    │       ├── avance-main.js       raíz de composición de avance.html
     │       ├── dominio/             elegibilidad, caminos, coherencia, carga, avance-grado
     │       ├── aplicacion/          marcar-estado, simular-desaprobado, armar-carga
-    │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, turnstile-widget
-    │       └── ui/                  malla, detalle, avance, planificador, acceso, sesion, lineas-svg
+    │       ├── infraestructura/     api-cliente, catalogo-api, cuentas-api, progreso-local, progreso-remoto, ingles-local, turnstile-widget
+    │       └── ui/                  malla, detalle, consecuencias, avance, planificador, acceso, sesion, lineas-svg
     └── test/
 ```
 
@@ -173,7 +174,7 @@ Comportamiento completo, sin nada más:
 | UI | `public/js/ui/` | DOM, eventos, líneas SVG | aplicación | `fetch` o `localStorage` directo |
 | Raíz | `public/js/main.js` | Consulta la sesión y elige el adaptador de progreso | todo | |
 
-Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando. El invitado guarda su avance en `localStorage` bajo la clave `malla-sistemas:progreso-invitado`, como JSON `{ codigo: estado }`; si el navegador no permite usarlo, el avance vive solo en memoria.
+Los dos adaptadores de progreso (invitado con localStorage y cuenta con API) ofrecen las mismas tres operaciones: listar, guardar un estado y quitar un estado. Las vistas no deben saber cuál se está usando. El invitado guarda su avance en `localStorage` bajo la clave `malla-sistemas:progreso-invitado`, como JSON `{ codigo: estado }`; si el navegador no permite usarlo, el avance vive solo en memoria. La casilla "Idioma inglés acreditado" de Mi avance se guarda igual, en `malla-sistemas:ingles-acreditado` (`infraestructura/ingles-local.js`), con o sin sesión (P09).
 
 ## 5. Configuración
 
