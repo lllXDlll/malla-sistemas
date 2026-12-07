@@ -26,12 +26,12 @@ Estados: `pendiente` · `en curso` · `bloqueada` (indica el pendiente P## o la 
 | HU21 | Ver en verde lo que se libera al aprobar | 4 | hecha | 2026-12-07 | D14, D15 automáticas; Chrome sin interfaz: al aprobar IS-182 solo IS-281 queda en verde intenso con "Se habilita"; tras Limpiar y al recargar IS-182 sigue verde ("Aprobado") con su línea a IS-281; líneas de aprobados #16A34A 3 px; confirmado por el usuario |
 | HU22 | Ver en rojo lo que se bloquea al desaprobar | 4 | hecha | 2026-12-07 | D16 automática; Chrome sin interfaz: desaprobar pinta rojo, líneas discontinuas y aviso "Se bloquea…"; simular IS-482 "se bloquean 2 cursos (6 créditos)" sin PUT/DELETE y termina al cerrar; el rojo se mantiene al recargar; confirmado por el usuario |
 | HU07 | Ver el avance hacia el grado | 4 | hecha | 2026-12-07 | D03, D22, D23 automáticas; Chrome sin interfaz (14 chequeos): 3 barras desde GET /api/requisitos, casilla de inglés completa idioma y se conserva al recargar (localStorage); confirmado por el usuario |
-| HU10 | Armar la carga del semestre con límite de créditos | 5 | pendiente | | |
-| HU11 | Controlar los electivos | 5 | pendiente | | |
-| HU12 | Avisar sobre cursos no exonerables | 5 | pendiente | | |
-| HU20 | Pasar mi avance de invitado a mi cuenta | 5 | pendiente | | |
-| HU08 | Exportar e importar el avance | 5 | pendiente | | |
-| HU04 | Buscar y filtrar cursos | 5 | pendiente | | |
+| HU10 | Armar la carga del semestre con límite de créditos | 5 | hecha | 2026-12-07 | D17-D20 automáticas (catálogo real); Chrome sin interfaz (24 chequeos): carga de 23 créditos "Excede el máximo de 22" y válida con invicto (máximo 26), solo se agregan habilitados, el planificador no hace PUT ni DELETE; confirmado por el usuario |
+| HU11 | Controlar los electivos | 5 | hecha | 2026-12-07 | D09, D10, D34 automáticas; dos electivos muestran "Solo puedes llevar un electivo por semestre"; con 3 electivos aprobados el resto muestra "Opcional" en la malla y en el planificador; confirmado por el usuario |
+| HU12 | Avisar sobre cursos no exonerables | 5 | hecha | 2026-12-07 | D21 automática; IS-482 en la carga muestra "No exonerable"; confirmado por el usuario |
+| HU20 | Pasar mi avance de invitado a mi cuenta | 5 | hecha | 2026-12-07 | Back: POST /api/progreso/importar con 2 consultas a D1 (json_each + ON CONFLICT DO NOTHING); curl: 401 sin cookie, 405 Allow: DELETE, POST, PUT, XX-999 en ignorados, IS-182 de la cuenta no cambia; Chrome sin interfaz (16 chequeos): pregunta con 5 cursos, "Subir" envía solo lo nuevo y vacía lo local, "Ahora no" y Esc no vuelven a preguntar en la pestaña, error 500 conserva lo local; confirmado por el usuario |
+| HU08 | Exportar e importar el avance | 5 | hecha | 2026-12-07 | Chrome sin interfaz (14 chequeos): avance-malla.json con el contenido exacto, importar lo exportado deja el mismo avance, XX-999 ignorado e informado, IS-281 sin IS-182 queda pendiente, archivo no válido sin cambios, con sesión solo las diferencias (DELETE/PUT); confirmado por el usuario |
+| HU04 | Buscar y filtrar cursos | 5 | hecha | 2026-12-07 | Pruebas de búsqueda con el catálogo real; Chrome sin interfaz (14 chequeos): "tesis" deja IS-482 e IS-581, "Electivos" deja 6, ignora mayúsculas y tildes, sin resultados con botón para quitar, líneas solo entre tarjetas visibles; confirmado por el usuario |
 
 ## Datos del entorno
 
@@ -58,6 +58,14 @@ Formato de cada entrada:
 - **Resultado:** resumen de la salida real (por ejemplo, cursos = 68, prerrequisitos = 9, segunda ejecución sin errores)
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
+
+### 2026-12-07 · Cierre del Sprint 5 (tareas 7.1 a 7.3) · HU10, HU11, HU12, HU20, HU08, HU04
+
+- **Archivos:** docs/PROGRESO.md, docs/05-HISTORIAS.md
+- **Comando:** npm test (back 112/112, front 198/198); Chrome sin interfaz (planificador 24, búsqueda 14, respaldo 14, subir avance 16, regresión del Sprint 4 25); despliegue del back (35 módulos con hash verificado, subdominio desactivado) y del front (21 archivos nuevos en 4 lotes con hash verificado); comparación sha256 de los 39 archivos públicos con los locales; curl a /planificador, /api/cursos y POST /api/progreso/importar
+- **Resultado:** las seis historias desplegadas en la URL pública y confirmadas por el usuario en la demo. Commits 28c1832, c24ef45, 26a9d38, 1a870b5, 56f560d y 8698c38. Prueba en producción con la cuenta de prueba: importar BI-181 nuevo e IS-182 desaprobado agregó solo BI-181 (IS-182 siguió aprobado, visto en D1 con d1_studio); después se quitó BI-181 y la cuenta quedó como estaba.
+- **¿Coincide con lo esperado?:** sí
+- **Notas:** el planificador solo lee el avance (aplica R14 en memoria, sin guardar). La importación del back no revisa prerrequisitos: el front envía solo filas coherentes (R14). Límite de 100 filas por importación anotado en docs/04-API.md. La marca "Ahora no" vive en sessionStorage.
 
 ### 2026-12-07 · Cierre del Sprint 4 (tareas 5.2 y 5.3) · HU21, HU22, HU07
 

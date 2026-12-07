@@ -239,9 +239,9 @@ Opcional: el foco de la demo es la malla. Se hace solo si queda tiempo en el Spr
 
 Como estudiante, quiero elegir cursos habilitados y ver el total, para respetar los límites de matrícula.
 
-- [ ] Se cumplen D17, D18, D19 y D20.
-- [ ] Solo se pueden agregar cursos habilitados.
-- [ ] La carga es una simulación: no se guarda en D1.
+- [x] Se cumplen D17, D18, D19 y D20.
+- [x] Solo se pueden agregar cursos habilitados.
+- [x] La carga es una simulación: no se guarda en D1.
 
 **Archivos:** `dominio/carga.js`, `aplicacion/armar-carga.js`, `front/public/planificador.html`, `ui/planificador.js`.
 
@@ -249,28 +249,28 @@ Como estudiante, quiero elegir cursos habilitados y ver el total, para respetar 
 
 Como estudiante, quiero saber cuándo puedo llevar electivos y cuántos me faltan, para cumplir los 9 créditos.
 
-- [ ] Se cumplen D09, D10 y D34.
-- [ ] El planificador no deja armar una carga con más de un electivo: muestra "Solo puedes llevar un electivo por semestre".
-- [ ] Con 3 electivos aprobados, el resto muestra "Opcional".
+- [x] Se cumplen D09, D10 y D34.
+- [x] El planificador no deja armar una carga con más de un electivo: muestra "Solo puedes llevar un electivo por semestre".
+- [x] Con 3 electivos aprobados, el resto muestra "Opcional".
 
 ### HU12. Avisar sobre cursos no exonerables
 
-- [ ] Se cumple D21. Al agregar IS-589, IS-480, IS-482, IS-581 o IS-582 a la carga aparece la etiqueta "No exonerable".
+- [x] Se cumple D21. Al agregar IS-589, IS-480, IS-482, IS-581 o IS-582 a la carga aparece la etiqueta "No exonerable".
 
 ### HU20. Pasar mi avance de invitado a mi cuenta
 
-- [ ] Al iniciar sesión con avance en localStorage aparece: "¿Subir tus N cursos marcados a tu cuenta?".
-- [ ] Al aceptar, el front junta el avance de la cuenta con el local (en los cursos repetidos manda la cuenta), aplica la regla R14 y envía a `POST /api/progreso/importar` solo las filas nuevas que quedan coherentes. Los cursos que la cuenta ya tenía no cambian.
-- [ ] La importación usa como máximo 2 consultas a D1 (ver `docs/04-API.md`).
-- [ ] Después de importar, se borra el avance local.
+- [x] Al iniciar sesión con avance en localStorage aparece: "¿Subir tus N cursos marcados a tu cuenta?".
+- [x] Al aceptar, el front junta el avance de la cuenta con el local (en los cursos repetidos manda la cuenta), aplica la regla R14 y envía a `POST /api/progreso/importar` solo las filas nuevas que quedan coherentes. Los cursos que la cuenta ya tenía no cambian.
+- [x] La importación usa como máximo 2 consultas a D1 (ver `docs/04-API.md`).
+- [x] Después de importar, se borra el avance local.
 
 ### HU08. Exportar e importar el avance
 
-- [ ] "Exportar" descarga `avance-malla.json` con `{ "progreso": [{ "codigo", "estado" }] }`.
-- [ ] "Importar" lee ese archivo y restaura el mismo estado; códigos inexistentes se ignoran y se informan.
+- [x] "Exportar" descarga `avance-malla.json` con `{ "progreso": [{ "codigo", "estado" }] }`.
+- [x] "Importar" lee ese archivo y restaura el mismo estado; códigos inexistentes se ignoran y se informan.
 
 ### HU04. Buscar y filtrar cursos
 
-- [ ] Escribir "tesis" deja visibles solo IS-482 e IS-581 (IS-582 se llama "Trabajo de investigación").
-- [ ] El filtro "Electivos" deja visibles los 6 electivos.
-- [ ] La búsqueda ignora mayúsculas y tildes.
+- [x] Escribir "tesis" deja visibles solo IS-482 e IS-581 (IS-582 se llama "Trabajo de investigación").
+- [x] El filtro "Electivos" deja visibles los 6 electivos.
+- [x] La búsqueda ignora mayúsculas y tildes.
