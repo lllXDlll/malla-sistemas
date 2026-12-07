@@ -59,6 +59,19 @@ Formato de cada entrada:
 - **¿Coincide con lo esperado?:** sí o no
 - **Notas:** decisiones tomadas, pendientes aplicados (P##) o problemas encontrados
 
+### 2026-12-07 · Tareas 7.2 y 7.3 del Sprint 3 · HU17, HU18, HU19
+
+- **Archivos:** docs/PROGRESO.md
+- **Comando:** demo del usuario en el navegador (cuenta de prueba); `curl -i` contra la URL del front (login, /api/progreso, /api/me, logout, 5 intentos fallidos); MCP `cloudflare` `execute` (GraphQL workersInvocationsAdaptive de malla-api-e07, solo lectura); `d1_studio` en solo lectura
+- **Resultado:**
+  - El usuario creó la cuenta, cerró sesión, volvió a entrar, aprobó IS-281 en un navegador y lo vio en otro con la misma cuenta, y vio la cookie HttpOnly en las herramientas de desarrollo.
+  - Login: 200 con `Set-Cookie: sesion=…; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`. GET /api/progreso con la cookie: 200 con IS-182 e IS-281 aprobados. Logout: 204 con Max-Age=0; después, /api/progreso con la misma cookie da 401.
+  - 5 contraseñas incorrectas: 5 × 401 "Correo o contraseña incorrectos"; el 6.º intento, con la contraseña correcta, da 429 "Cuenta bloqueada por 15 minutos".
+  - P07, medición desplegada: ningún error 1102 (51 peticiones en 30 min, 0 errores). Login: 0,84 a 0,87 s de ida y vuelta. Tiempo de CPU del back según las analíticas: p50 1,7 ms; los minutos con registro o login llegan a un máximo de 17,8 a 42,9 ms por petición, por encima de los 10 ms del plan gratuito.
+  - D1: usuarios 1; progreso de la cuenta: IS-182 e IS-281 aprobados (igual que en pantalla y en la API); intentos_fallidos 0 con bloqueado_hasta puesto; 3 sesiones vigentes; hash de 44 caracteres en base64.
+- **¿Coincide con lo esperado?:** sí en lo funcional. En P07, el tiempo de CPU de las peticiones con PBKDF2 supera los 10 ms aunque Cloudflare no las cortó (ver P07).
+- **Notas:** el correo de prueba no empieza con `prueba-` sino con `prueba@`. La cuenta quedó bloqueada 15 minutos por la prueba de bloqueo.
+
 ### 2026-12-07 · Tarea 7.1 del Sprint 3 · HU17, HU18, HU19
 
 - **Archivos:** docs/PROGRESO.md
